@@ -250,6 +250,14 @@ def test_gemini_bad_or_missing_key_is_fatal(base):
         GeminiLLM(Settings(provider="gemini", model="auto", api_key="bad", base_url=base))
 
 
+def test_pinned_daily_quota_stops_the_run_without_batch_retries(base):
+    Stub.down = {"gemini-3.5-flash-lite": "daily"}
+    llm = GeminiLLM(Settings(provider="gemini", model="gemini-3.5-flash-lite", api_key="good", base_url=base))
+    with pytest.raises(LLMFatal, match="Дневная квота"):
+        llm.ask_json("batch", "system", "request")
+    assert _posts() == ["gemini-3.5-flash-lite"]
+
+
 def test_openai_compatible_drops_unsupported_params(base):
     llm = OpenAILLM(Settings(provider="openai", model="m", api_key="", base_url=base + "/v1"))
     assert llm.ask_json("ping", "s", "u") == {"ok": True}

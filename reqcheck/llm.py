@@ -38,6 +38,10 @@ class _Unavailable(LLMError):
     """Модель перегружена, молчит или исчерпала дневную квоту: есть смысл попробовать другую."""
 
 
+class _QuotaExhausted(_Unavailable):
+    """Дневная квота: повтор и деление пакета не восстановят доступ."""
+
+
 def log(msg: str) -> None:
     print(msg, file=sys.stderr, flush=True)
 
@@ -265,8 +269,8 @@ class BaseLLM:
                     raise LLMFatal(f"{last}\nПроверьте ключ LLM в файле .env.") from None
                 if e.code == 404:
                     raise _ModelNotFound(last) from None
-                if e.code == 429 and ("perday" in low or re.search(r"limit:\s*0\b", low)):
-                    raise _Unavailable(last) from None  # дневная квота модели исчерпана: ждать бесполезно
+                if e.code == 429 and re.search(r"per[_ -]?day|limit:\s*0\b", low):
+                    raise _QuotaExhausted(last) from None
                 overloaded = e.code in (500, 502, 503, 504, 529)
                 if e.code in (408, 409, 425, 429, 500, 502, 503, 504, 529) \
                         and attempt < (soft if overloaded else retries):
@@ -397,7 +401,7 @@ class GeminiLLM(BaseLLM):
                     self.model = name
                     return
                 if self._ranked:
-                    raise _Unavailable("Gemini: все доступные модели сейчас недоступны; повторите прогон позже")
+                    raise LLMFatal("Gemini: все доступные модели сейчас недоступны; повторите прогон позже")
             finally:
                 self._probed = True
 
@@ -449,6 +453,8 @@ class GeminiLLM(BaseLLM):
                     continue
                 if missing:
                     raise LLMFatal(f"Модель {model} не найдена. Укажите GEMINI_MODEL в .env. {e}") from None
+                if isinstance(e, _QuotaExhausted):
+                    raise LLMFatal(f"Дневная квота Gemini исчерпана; продолжение прогона невозможно. {e}") from None
                 raise
             except LLMFatal:
                 raise
