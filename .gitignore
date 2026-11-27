@@ -1,0 +1,34 @@
+# Секреты и личные настройки — никогда не попадают в репозиторий
+.env
+.env.*
+!.env.example
+
+# Личный локальный движок LLM и настройки ИИ-ассистентов разработчика
+local/
+.claude/
+CLAUDE.md
+AGENTS.md
+
+# Кэш ответов модели и рабочие прогоны
+.reqcheck_cache/
+eval_runs/
+blind/
+*.trace/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+
+# IDE и ОС
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*

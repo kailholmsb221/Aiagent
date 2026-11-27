@@ -1,0 +1,309 @@
+"""«Команда» ревью: эксперты, слияние дублей, критик, интервьюер (уточняющие вопросы), тест-аналитик."""
+
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from difflib import SequenceMatcher
+
+from . import prompts
+from .checker import Defect, Stats, _clean, _doc_context, build_defect, req_list
+from .criteria import ALL, SEVERITY_ICON, SEVERITY_RANK, norm_severity
+from .document import Anchor, Document, normalize
+from .llm import BaseLLM, LLMError, LLMFatal, log
+from .segmenter import Requirement
+
+EXPERTS = ["contradictions", "omissions", "api", "terms", "nfr"]
+
+# свойства, которые описывают одну и ту же проблему разными словами
+_GROUPS = [
+    {"unambiguous", "verifiable", "comprehensible"},
+    {"complete", "complete_set", "validatable"},
+    {"consistent", "correct"},
+    {"appropriate", "feasible", "feasible_set"},
+    {"conforming", "traceable", "ranked", "modifiable", "necessary", "singular"},
+]
+
+
+def _group(criterion: str) -> int:
+    for i, g in enumerate(_GROUPS):
+        if criterion in g:
+            return i
+    return -1
+
+
+# --- эксперты ----------------------------------------------------------------
+def run_experts(doc: Document, reqs: list[Requirement], llm: BaseLLM, stats: Stats,
+                workers: int, doc_limit: int) -> list[Defect]:
+    keys = list(EXPERTS) + (["crossdoc"] if doc.multi else [])
+    context = _doc_context(doc, doc_limit)
+
+    def run_one(key: str) -> tuple[str, list[dict]]:
+        title = prompts.EXPERT_TITLES[key]
+        try:
+            data = llm.ask_json(f"expert_{key}", prompts.SYSTEM, prompts.EXPERT % {
+                "key": key.upper(), "title": title, "focus": prompts.EXPERT_FOCUS[key], "doc": context})
+            return key, [x for x in data.get("findings", []) if isinstance(x, dict)]
+        except LLMFatal:
+            raise
+        except LLMError as e:
+            stats.failed_steps.append(f"{title.capitalize()} не отработал: {e}")
+            log(f"  ! {title}: {e}")
+            return key, []
+
+    out: list[Defect] = []
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for key, findings in pool.map(run_one, keys):
+            title = prompts.EXPERT_TITLES[key].capitalize()
+            for f in findings:
+                f.pop("rid", None)
+                d = build_defect(doc, f, title, reqs, stats, "requirement", "consistent")
+                if d is not None:
+                    out.append(d)
+    return out
+
+
+# --- слияние дублей ----------------------------------------------------------
+def _overlap(a: Defect, b: Defect) -> bool:
+    return any(x.line_start <= y.line_end and y.line_start <= x.line_end for x in a.anchors for y in b.anchors)
+
+
+def _similar(a: str, b: str) -> float:
+    return SequenceMatcher(None, normalize(a)[:400], normalize(b)[:400]).ratio()
+
+
+def merge_duplicates(defects: list[Defect]) -> list[Defect]:
+    """Одна проблема, найденная несколькими проверками, становится одним дефектом с пометкой о подтверждениях."""
+    order = sorted(defects, key=lambda d: (SEVERITY_RANK.get(d.severity, 9), not d.verified, d.first_line))
+    merged: list[Defect] = []
+    for d in order:
+        target = None
+        for m in merged:
+            if not _overlap(m, d):
+                continue
+            same_kind = m.criterion == d.criterion or (_group(m.criterion) == _group(d.criterion) != -1)
+            if same_kind or _similar(m.problem, d.problem) >= 0.5:
+                target = m
+                break
+        if target is None:
+            merged.append(d)
+            continue
+        for s in d.sources:
+            if s not in target.sources:
+                target.sources.append(s)
+        for a in d.anchors:
+            if a.verified and not any(a.line_start <= x.line_end and x.line_start <= a.line_end for x in target.anchors):
+                target.anchors.append(a)
+        if not target.question and d.question:
+            target.question = d.question
+        if not target.fix and d.fix:
+            target.fix = d.fix
+        for rid in d.req_ids:
+            if rid not in target.req_ids:
+                target.req_ids.append(rid)
+        if target.scope == "set" and d.scope == "requirement" and d.req_ids:
+            target.scope = "requirement"
+    return merged
+
+
+def number(defects: list[Defect]) -> None:
+    for i, d in enumerate(defects, 1):
+        d.did = f"D-{i:03d}"
+
+
+# --- критик --------------------------------------------------------------------
+def _defect_lines(defects: list[Defect]) -> str:
+    rows = []
+    for d in defects:
+        quotes = " // ".join(f"«{a.quote}» ({a.loc})" for a in d.anchors[:2])
+        rows.append(f"{d.did} [{d.severity}, {ALL[d.criterion].name if d.criterion in ALL else d.criterion}] "
+                    f"{quotes}\n   Проблема: {d.problem}")
+    return "\n".join(rows)
+
+
+def run_critic(doc: Document, defects: list[Defect], llm: BaseLLM, stats: Stats, doc_limit: int) -> None:
+    """Критик перечитывает серьёзные замечания и отклоняет ложные. Без критика дефекты остаются как есть."""
+    serious = [d for d in defects if d.severity in ("critical", "major")]
+    if not serious:
+        return
+    by_id = {d.did: d for d in serious}
+    for start in range(0, len(serious), 40):
+        part = serious[start:start + 40]
+        try:
+            data = llm.ask_json("critic", prompts.SYSTEM, prompts.CRITIC % {
+                "defects": _defect_lines(part), "doc": _doc_context(doc, doc_limit)})
+        except LLMFatal:
+            raise
+        except LLMError as e:
+            stats.failed_steps.append(f"Критик не отработал, замечания оставлены без перепроверки: {e}")
+            log(f"  ! критик: {e}")
+            return
+        for r in data.get("reviews", []):
+            if not isinstance(r, dict):
+                continue
+            d = by_id.get(str(r.get("did") or "").strip())
+            if d is None:
+                continue
+            verdict = str(r.get("verdict") or "").strip().lower()
+            if verdict not in ("confirm", "reject", "downgrade", "upgrade"):
+                continue
+            d.critic = verdict
+            d.critic_reason = _clean(r.get("reason"), 300)
+            if verdict in ("downgrade", "upgrade"):
+                new = norm_severity(str(r.get("severity") or ""), d.severity)
+                worse = SEVERITY_RANK[new] < SEVERITY_RANK[d.severity]
+                if (verdict == "upgrade") == worse and new != d.severity:
+                    d.severity = new
+                else:
+                    d.critic = "confirm"
+
+
+# --- уточняющие вопросы ----------------------------------------------------------
+PRIORITY_RANK = {"blocking": 0, "important": 1, "nice": 2}
+PRIORITY_RU = {"blocking": "блокирующий", "important": "важный", "nice": "желательный"}
+_PRIORITY_ALIASES = {"блокирующий": "blocking", "важный": "important", "желательный": "nice",
+                     "critical": "blocking", "major": "important", "minor": "nice",
+                     "high": "blocking", "medium": "important", "low": "nice"}
+
+
+@dataclass
+class Question:
+    qid: str
+    text: str
+    why: str
+    options: list[str]
+    role: str
+    priority: str
+    anchor: Anchor | None
+    defect_ids: list[str] = field(default_factory=list)
+    answer: str = ""
+
+    def to_dict(self) -> dict:
+        return {"qid": self.qid, "text": self.text, "why": self.why, "options": self.options, "role": self.role,
+                "priority": self.priority, "anchor": self.anchor.to_dict() if self.anchor else None,
+                "defect_ids": self.defect_ids, "answer": self.answer}
+
+
+def _from_defects(defects: list[Defect]) -> list[Question]:
+    """Запасной вариант без отдельного запроса: вопросы, которые проверяющие приложили к дефектам."""
+    out: list[Question] = []
+    for d in defects:
+        if not d.question or d.critic == "reject":
+            continue
+        prio = {"critical": "blocking", "major": "important"}.get(d.severity, "nice")
+        out.append(Question("", d.question, d.problem, [], "аналитик", prio, d.anchors[0] if d.anchors else None, [d.did]))
+    return out
+
+
+def build_questions(doc: Document, defects: list[Defect], llm: BaseLLM | None, stats: Stats,
+                    doc_limit: int) -> list[Question]:
+    active = [d for d in defects if d.critic != "reject"]
+    by_id = {d.did: d for d in active}
+    questions: list[Question] = []
+    if llm is not None and active:
+        rows = []
+        for d in active[:60]:
+            q = f"\n   Черновик вопроса: {d.question}" if d.question else ""
+            first = d.anchors[0]
+            rows.append(f"{d.did} [{d.severity}] «{first.quote}» ({first.loc})\n   Проблема: {d.problem}{q}")
+        try:
+            data = llm.ask_json("questions", prompts.SYSTEM, prompts.QUESTIONS % {
+                "defects": "\n".join(rows), "doc": _doc_context(doc, doc_limit)})
+            for x in data.get("questions", []):
+                if not isinstance(x, dict):
+                    continue
+                text = _clean(x.get("text"), 500)
+                if len(text) < 8:
+                    continue
+                ids = [str(i).strip() for i in (x.get("defect_ids") or []) if str(i).strip() in by_id]
+                anchor = doc.locate(str(x.get("quote") or ""))
+                if anchor is None and ids:
+                    anchor = by_id[ids[0]].anchors[0]
+                if anchor is None:  # вопрос без привязки к тексту в отчёт не попадает
+                    stats.dropped_unanchored += 1
+                    continue
+                prio = str(x.get("priority") or "").strip().lower()
+                prio = prio if prio in PRIORITY_RANK else _PRIORITY_ALIASES.get(prio, "important")
+                options = [_clean(o, 200) for o in (x.get("options") or []) if str(o).strip()][:4]
+                questions.append(Question("", text, _clean(x.get("why"), 300), options,
+                                          _clean(x.get("role"), 60) or "аналитик", prio, anchor, ids))
+        except LLMFatal:
+            raise
+        except LLMError as e:
+            stats.failed_steps.append(f"Интервьюер не отработал, вопросы собраны из замечаний: {e}")
+            log(f"  ! вопросы: {e}")
+    if not questions:
+        questions = _from_defects(active)
+    # убираем повторы и упорядочиваем: сначала блокирующие
+    uniq: list[Question] = []
+    for q in questions:
+        if any(_similar(q.text, u.text) >= 0.8 for u in uniq):
+            continue
+        uniq.append(q)
+    uniq.sort(key=lambda q: (PRIORITY_RANK.get(q.priority, 1), q.anchor.line_start if q.anchor else 0))
+    uniq = uniq[:20]
+    for i, q in enumerate(uniq, 1):
+        q.qid = f"Q-{i:02d}"
+    return uniq
+
+
+# --- тест-аналитик -----------------------------------------------------------------
+def run_cases(doc: Document, reqs: list[Requirement], defects: list[Defect], llm: BaseLLM, stats: Stats,
+              doc_limit: int) -> list[dict]:
+    known = {r.rid for r in reqs}
+    active = [d for d in defects if d.critic != "reject" and d.severity != "minor"]
+    rows = "\n".join(f"{d.did} [{d.severity}] {', '.join(d.req_ids) or 'набор'}: {d.problem}" for d in active[:40])
+    try:
+        data = llm.ask_json("cases", prompts.SYSTEM, prompts.CASES % {
+            "reqs": req_list(reqs), "defects": rows or "нет", "doc": _doc_context(doc, doc_limit)})
+    except LLMFatal:
+        raise
+    except LLMError as e:
+        stats.failed_steps.append(f"Тест-аналитик не отработал: {e}")
+        log(f"  ! критерии приёмки: {e}")
+        return []
+    out = []
+    for c in data.get("cases", []):
+        if not isinstance(c, dict):
+            continue
+        case = {k: _clean(c.get(k), 300) for k in ("req", "given", "when", "then", "note")}
+        if case["req"] not in known:
+            case["req"] = ""
+        if case["when"] and case["then"]:
+            out.append(case)
+    return out[:12]
+
+
+# --- диалог с автором (интерактивный режим) -------------------------------------------
+def run_clarify(doc: Document, questions: list[Question], llm: BaseLLM, stats: Stats, doc_limit: int) -> dict:
+    answered = [q for q in questions if q.answer.strip()]
+    if not answered:
+        return {"revisions": [], "still_open": [q.qid for q in questions]}
+    qa = "\n".join(f"{q.qid}. {q.text}\n   Место: «{q.anchor.quote if q.anchor else ''}»\n   Ответ автора: {q.answer}"
+                   for q in answered)
+    try:
+        data = llm.ask_json("clarify", prompts.SYSTEM, prompts.CLARIFY % {"qa": qa, "doc": _doc_context(doc, doc_limit)})
+    except LLMFatal:
+        raise
+    except LLMError as e:
+        stats.failed_steps.append(f"Уточнение формулировок по ответам автора не выполнено: {e}")
+        return {"revisions": [], "still_open": []}
+    known = {q.qid for q in questions}
+    revisions = []
+    for r in data.get("revisions", []):
+        if not isinstance(r, dict):
+            continue
+        anchor = doc.locate(str(r.get("old_quote") or ""))
+        new_text = _clean(r.get("new_text"), 800)
+        if anchor is None or len(new_text) < 8:
+            continue
+        revisions.append({"old": anchor.quote, "loc": anchor.loc, "new": new_text,
+                          "based_on": [str(i) for i in (r.get("based_on") or []) if str(i) in known]})
+    still = [str(i) for i in (data.get("still_open") or []) if str(i) in known]
+    still += [q.qid for q in questions if not q.answer.strip() and q.qid not in still]
+    return {"revisions": revisions, "still_open": still}
+
+
+def severity_line(defects: list[Defect]) -> str:
+    active = [d for d in defects if d.critic != "reject"]
+    return ", ".join(f"{SEVERITY_ICON[s]} {sum(d.severity == s for d in active)}" for s in ("critical", "major", "minor"))
