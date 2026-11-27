@@ -125,3 +125,29 @@ def norm_severity(value: str, default: str = "major") -> str:
     if v in SEVERITY_RANK:
         return v
     return _SEV_ALIASES.get(v, default)
+
+
+# Потолок серьёзности по свойству — та же шкала, что в промпте, но её соблюдение проверяет код.
+# Блокировать работу могут только противоречие, непроверяемость, неполнота и отсутствие критериев приёмки;
+# нарушение остальных свойств критичным не бывает, как бы ни оценила его модель.
+SEVERITY_CAP = {
+    "appropriate": "major",      # проектное решение вместо требования, неверный HTTP-метод
+    "unambiguous": "major",      # размытая формулировка
+    "complete_set": "major",     # пустой раздел, нет метода API
+    "comprehensible": "major",
+    "conforming": "major",       # нет идентификаторов, разнобой терминов
+    "traceable": "major",
+    "feasible": "major",
+    "feasible_set": "major",
+    "singular": "minor",         # составное требование
+    "necessary": "minor",        # дубль
+    "ranked": "minor",           # нет приоритетов
+    "modifiable": "minor",       # нет версии и истории изменений
+}
+
+
+def cap_severity(criterion: str, severity: str) -> str:
+    cap = SEVERITY_CAP.get(criterion)
+    if cap and SEVERITY_RANK.get(severity, 1) < SEVERITY_RANK[cap]:
+        return cap
+    return severity

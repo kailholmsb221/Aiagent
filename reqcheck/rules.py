@@ -11,6 +11,18 @@ from dataclasses import dataclass
 
 from .document import Document
 
+
+def classify_finding(criterion: str, severity: str, quote: str, problem: str) -> tuple[str, str]:
+    """Согласует очевидную ошибку HTTP-метода со шкалой L07.
+
+    Модель иногда называет её «непротиворечивостью» и ставит critical.
+    Для той же операции код должен давать тот же класс, что и правило.
+    """
+    if re.search(r"\bGET\b", quote, re.I) and re.search(r"\bGET\b", problem, re.I) \
+            and re.search(r"сохран|запис|модификац|изменени[ея] (?:данных|состояния|настро)|удалени", problem, re.I):
+        return "appropriate", "major" if severity == "critical" else severity
+    return criterion, severity
+
 _L = r"(?<![а-яёa-z])"  # слева не буква: «недостаточно» не должно ловиться как «достаточно»
 _R = r"(?![а-яёa-z])"
 

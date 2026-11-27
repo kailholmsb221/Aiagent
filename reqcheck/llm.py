@@ -34,33 +34,94 @@ class _ModelNotFound(LLMError):
     pass
 
 
+class _Unavailable(LLMError):
+    """Модель перегружена, молчит или исчерпала дневную квоту: есть смысл попробовать другую."""
+
+
 def log(msg: str) -> None:
     print(msg, file=sys.stderr, flush=True)
 
 
 def parse_json(text: str) -> Any:
-    """Достаёт JSON-объект из ответа модели: терпит markdown-ограду и текст вокруг."""
+    """Достаёт JSON-объект из ответа модели: терпит markdown-ограду и текст вокруг.
+
+    Если ответ — список записей {"ключ": [ … ]}, в котором одна запись испорчена (неэкранированные кавычки
+    в цитате, обрыв по длине), возвращает уцелевшие записи: потерять одну находку лучше, чем все.
+    """
     s = (text or "").strip().lstrip("﻿")
     if not s:
         raise ValueError("пустой ответ")
-    candidates = [s]
+    candidates = [s]  # сначала ответ целиком: ограда ``` может оказаться внутри цитаты, а не вокруг ответа
     fence = re.search(r"```(?:json|JSON)?\s*(.*?)```", s, re.S)
     if fence:
-        candidates.insert(0, fence.group(1).strip())
+        candidates.append(fence.group(1).strip())
     for c in candidates:
         try:
             return json.loads(c)
         except ValueError:
             pass
     decoder = json.JSONDecoder()
-    for m in re.finditer(r"\{", s):
-        try:
-            obj, _ = decoder.raw_decode(s[m.start():])
-        except ValueError:
-            continue
-        if isinstance(obj, dict):
+    start = s.find("{")
+    if start < 0:
+        raise ValueError("в ответе нет JSON-объекта")
+    out: dict[str, Any] = {}
+    try:
+        obj, stop = decoder.raw_decode(s, start)
+    except ValueError:
+        obj, stop = None, start
+    if isinstance(obj, dict):
+        # Сохраняем обычный корректный объект с пояснениями вокруг.
+        if not re.search(r'"\w+"\s*:\s*\[', s[stop:]):
             return obj
-    raise ValueError("в ответе нет JSON-объекта")
+        out.update(obj)
+
+    # Восстанавливаем только целые записи списков верхнего уровня. Вложенный JSON
+    # внутри повреждённой цитаты не должен становиться отдельной находкой.
+    stack: list[tuple[str, int, str | None]] = []
+    arrays: dict[int, str] = {}
+    recovered = 0
+    damaged = 0
+    i = start
+    while i < len(s):
+        char = s[i]
+        if char == '"':
+            if not stack or (len(stack) == 1 and stack[0][0] == "{"):
+                key = re.match(r'"(\w+)"\s*:\s*\[', s[i:])
+                if key:
+                    arrays[i + key.end() - 1] = key.group(1)
+            i += 1
+            while i < len(s):
+                if s[i] == "\\":
+                    i += 2
+                    continue
+                if s[i] == '"':
+                    break
+                i += 1
+        elif char in "[{":
+            name = arrays.get(i) if char == "[" else None
+            stack.append((char, i, name))
+            if name is not None:
+                out.setdefault(name, [])
+        elif stack and ((char == "}" and stack[-1][0] == "{") or
+                        (char == "]" and stack[-1][0] == "[")):
+            opening, pos, _ = stack.pop()
+            if opening == "{" and stack and stack[-1][2] is not None:
+                try:
+                    item = json.loads(s[pos:i + 1])
+                except ValueError:
+                    damaged += 1
+                else:
+                    name = stack[-1][2]
+                    if item not in out[name]:
+                        out[name].append(item)
+                    recovered += 1
+        i += 1
+    if not isinstance(obj, dict) and (not recovered or damaged > recovered):
+        # Одной уцелевшей записи из десятков недостаточно для полного ревью:
+        # ask_json запросит исправленный ответ вместо тихой потери требований.
+        raise ValueError(f"повреждённый JSON: целых записей {recovered}, повреждённых {damaged}")
+    log(f"  … ответ модели — повреждённый JSON, уцелело записей: {recovered}")
+    return out
 
 
 def as_list(value) -> list:
@@ -105,6 +166,7 @@ class BaseLLM:
     """
 
     provider = "base"
+    cache_tag = ""  # ключ кэша вместо имени модели, если модель может смениться по ходу прогона
 
     def __init__(self, settings: Settings, trace: Trace | None = None):
         self.s = settings
@@ -133,7 +195,7 @@ class BaseLLM:
             time.sleep(wait)
 
     def _cache_path(self, system: str, user: str) -> Path:
-        h = hashlib.sha256(f"{self.provider}|{self.model}|{system}|{user}".encode("utf-8")).hexdigest()
+        h = hashlib.sha256(f"{self.provider}|{self.cache_tag or self.model}|{system}|{user}".encode("utf-8")).hexdigest()
         return self.s.cache_dir / f"{h}.txt"
 
     def ask_text(self, name: str, system: str, user: str) -> str:
@@ -177,15 +239,23 @@ class BaseLLM:
         return data
 
     # --- HTTP -------------------------------------------------------------
-    def _http_json(self, url: str, payload: dict | None, headers: dict, method: str = "POST") -> dict:
+    def _http_json(self, url: str, payload: dict | None, headers: dict, method: str = "POST",
+                   patience: int | None = None, timeout: int | None = None, retries: int | None = None) -> dict:
+        """retries — сколько раз повторять запрос при сбое (по умолчанию LLM_MAX_RETRIES).
+
+        patience — сколько из них тратить на перегруженную (5xx) или молчащую модель. Провайдер, у которого
+        есть запасная модель, передаёт 0: перейти на другую модель быстрее, чем ждать эту.
+        """
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
+        retries = self.s.max_retries if retries is None else max(retries, 0)
+        soft = retries if patience is None else min(max(patience, 0), retries)
         last = ""
-        for attempt in range(self.s.max_retries + 1):
+        for attempt in range(retries + 1):
             req = urllib.request.Request(
                 url, data=data, method=method, headers={"Content-Type": "application/json", **headers}
             )
             try:
-                with urllib.request.urlopen(req, timeout=self.s.timeout) as resp:
+                with urllib.request.urlopen(req, timeout=timeout or self.s.timeout) as resp:
                     return json.loads(resp.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
                 body = e.read().decode("utf-8", "replace")
@@ -195,21 +265,42 @@ class BaseLLM:
                     raise LLMFatal(f"{last}\nПроверьте ключ LLM в файле .env.") from None
                 if e.code == 404:
                     raise _ModelNotFound(last) from None
-                if e.code in (408, 409, 425, 429, 500, 502, 503, 504, 529) and attempt < self.s.max_retries:
+                if e.code == 429 and ("perday" in low or re.search(r"limit:\s*0\b", low)):
+                    raise _Unavailable(last) from None  # дневная квота модели исчерпана: ждать бесполезно
+                overloaded = e.code in (500, 502, 503, 504, 529)
+                if e.code in (408, 409, 425, 429, 500, 502, 503, 504, 529) \
+                        and attempt < (soft if overloaded else retries):
                     wait = _retry_wait(e.headers.get("Retry-After"), body, attempt)
                     log(f"  … HTTP {e.code} — повтор через {wait:.0f} с")
                     time.sleep(wait)
                     continue
-                raise LLMError(last) from None
+                raise (_Unavailable if overloaded else LLMError)(last) from None
             except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+                silent = isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
                 last = f"сеть: {e}"
-                if attempt < self.s.max_retries:
+                if attempt < (soft if silent else retries):
                     wait = min(2.0 * (2 ** attempt), 30.0)
                     log(f"  … {last} — повтор через {wait:.0f} с")
                     time.sleep(wait)
                     continue
-                raise LLMError(last) from None
+                raise (_Unavailable if silent else LLMError)(last) from None
         raise LLMError(last or "неизвестная ошибка HTTP")
+
+
+def _why(e: Exception) -> str:
+    """Короткая причина отказа модели для журнала: «HTTP 429, дневная квота», «HTTP 503», «таймаут»."""
+    text = str(e)
+    m = re.match(r"HTTP (\d+)", text)
+    if not m:
+        return "таймаут" if "timed out" in text else text[:60]
+    low = text.lower()
+    if m.group(1) == "429":
+        return "HTTP 429, дневная квота исчерпана" if "perday" in low or "per day" in low else "HTTP 429, лимит запросов"
+    if m.group(1) == "503":
+        return "HTTP 503, модель перегружена"
+    if m.group(1) == "404":
+        return "HTTP 404, модель снята с обслуживания или не найдена"
+    return f"HTTP {m.group(1)}"
 
 
 def _retry_wait(retry_after: str | None, body: str, attempt: int) -> float:
@@ -227,6 +318,7 @@ def _retry_wait(retry_after: str | None, body: str, attempt: int) -> float:
 # --- Gemini ---------------------------------------------------------------
 class GeminiLLM(BaseLLM):
     provider = "gemini"
+    PROBE_TIMEOUT = 20  # с: исправная модель отвечает на «ping» за несколько секунд
 
     def __init__(self, settings: Settings, trace: Trace | None = None):
         super().__init__(settings, trace)
@@ -237,36 +329,100 @@ class GeminiLLM(BaseLLM):
             )
         self.base = (settings.base_url or "https://generativelanguage.googleapis.com").rstrip("/")
         self._json_mode = True
-        if self.model in ("", "auto"):
-            self.model = self._pick_model() or "gemini-2.5-flash"
+        self._auto = self.model in ("", "auto")
+        self._ranked: list[str] = []  # модели, доступные ключу, от лучшей к худшей
+        self._down: list[str] = []  # модели, которые в этом прогоне не ответили
+        self._probed = False
+        self._model_lock = threading.Lock()
+        if self._auto:
+            self._ranked = self._list_models()
+            self.model = self._ranked[0] if self._ranked else "gemini-flash-latest"
+            self.cache_tag = "auto"
+
+    @property
+    def label(self) -> str:
+        note = f" (не ответили: {', '.join(self._down)})" if self._down else ""
+        return f"{self.provider}: {self.model}{note}"
 
     def _headers(self) -> dict:
         return {"x-goog-api-key": self.s.api_key}
 
-    def _pick_model(self) -> str:
-        """Сам выбирает свежую Flash-модель из списка доступных ключу: имена моделей часто меняются."""
+    def _list_models(self) -> list[str]:
+        """Модели, доступные ключу, от лучшей к худшей: имена моделей у Google часто меняются."""
         try:
             data = self._http_json(f"{self.base}/v1beta/models?pageSize=1000", None, self._headers(), "GET")
         except LLMFatal:
             raise
         except LLMError:
-            return ""
-        best: tuple[tuple, str] | None = None
-        for m in data.get("models", []):
+            return []
+        ranked: list[tuple[tuple, str]] = []
+        for m in as_list(data.get("models")):
+            if not isinstance(m, dict):
+                continue
             name = str(m.get("name", "")).split("/")[-1]
             if "generateContent" not in (m.get("supportedGenerationMethods") or []):
                 continue
-            mm = re.fullmatch(r"gemini-(\d+(?:\.\d+)?)-(flash|pro)(-lite)?", name)
+            mm = re.fullmatch(r"gemini-(\d+(?:\.\d+)?)-(flash|pro)(-lite)?(-preview)?", name)
             if not mm:
                 continue
-            # предпочитаем flash (он есть в бесплатном тарифе), не lite, самую новую версию
-            rank = (mm.group(2) == "flash", mm.group(3) is None, float(mm.group(1)))
-            if best is None or rank > best[0]:
-                best = (rank, name)
-        return best[1] if best else ""
+            # сначала flash (он есть в бесплатном тарифе), не lite, самая новая версия, не preview.
+            # Список нужен целиком: у старших моделей бесплатная квота — десятки запросов в сутки,
+            # одного-двух прогонов хватает, чтобы её выбрать, и агент идёт по списку дальше.
+            ranked.append(((mm.group(2) == "flash", mm.group(3) is None, float(mm.group(1)), mm.group(4) is None), name))
+        return [name for _, name in sorted(ranked, reverse=True)]
+
+    def _probe(self) -> None:
+        """Режим auto: перед первым запросом находит модель, которая отвечает прямо сейчас.
+
+        Самая новая модель бывает перегружена и молчит; без пробы настоящий запрос ждал бы её полный таймаут.
+        """
+        with self._model_lock:  # остальные потоки ждут здесь, пока проба не закончится
+            if self._probed:
+                return
+            try:
+                payload = {"contents": [{"role": "user", "parts": [{"text": "ping"}]}]}
+                for name in list(self._ranked):
+                    try:
+                        self._http_json(f"{self.base}/v1beta/models/{name}:generateContent", payload, self._headers(),
+                                        timeout=min(self.PROBE_TIMEOUT, self.s.timeout), retries=0)
+                    except (_ModelNotFound, _Unavailable) as e:
+                        self._down.append(name)
+                        log(f"  … модель {name} сейчас не отвечает ({_why(e)})")
+                        continue
+                    except LLMFatal:
+                        raise
+                    except LLMError:
+                        pass  # сбой не из-за модели (лимит в минуту, сеть): с ним разберётся обычный запрос
+                    self.model = name
+                    return
+                if self._ranked:
+                    raise _Unavailable("Gemini: все доступные модели сейчас недоступны; повторите прогон позже")
+            finally:
+                self._probed = True
+
+    def _has_spare(self, model: str) -> bool:
+        return self._auto and any(n != model and n not in self._down for n in self._ranked)
+
+    def _switch_from(self, bad: str) -> str:
+        """Помечает модель неответившей и выбирает следующую по списку. Пустая строка — запасных нет."""
+        with self._model_lock:
+            if bad not in self._down:
+                self._down.append(bad)
+            if self.model != bad:  # другой поток уже переключил модель
+                return self.model
+            if not self._ranked:
+                self._ranked = self._list_models()
+            for name in self._ranked:
+                if name not in self._down:
+                    self.model = name
+                    return name
+            return ""
 
     def _send(self, system: str, user: str) -> str:
-        for _ in range(3):
+        if self._auto and not self._probed:
+            self._probe()
+        for _ in range(len(self._ranked) + 4):
+            model = self.model
             cfg: dict[str, Any] = {"temperature": 0}
             if self._json_mode:
                 cfg["responseMimeType"] = "application/json"
@@ -275,16 +431,21 @@ class GeminiLLM(BaseLLM):
                 "contents": [{"role": "user", "parts": [{"text": user}]}],
                 "generationConfig": cfg,
             }
-            url = f"{self.base}/v1beta/models/{self.model}:generateContent"
+            url = f"{self.base}/v1beta/models/{model}:generateContent"
             try:
-                data = self._http_json(url, payload, self._headers())
-            except _ModelNotFound as e:
-                new = self._pick_model()
-                if new and new != self.model:
-                    log(f"  … модель {self.model} недоступна, переключаюсь на {new}")
-                    self.model = new
+                # пока есть запасная модель, перегруженную не ждём: сразу переходим на следующую
+                data = self._http_json(url, payload, self._headers(), patience=0 if self._has_spare(model) else None)
+            except (_ModelNotFound, _Unavailable) as e:
+                missing = isinstance(e, _ModelNotFound)
+                # устаревшее имя модели исправляем всегда, а перегруженную модель подменяем только в режиме auto:
+                # модель, которую пользователь закрепил в .env, молча не меняется
+                new = self._switch_from(model) if (missing or self._auto) else ""
+                if new:
+                    log(f"  … модель {model} недоступна ({_why(e)}), переключаюсь на {new}")
                     continue
-                raise LLMFatal(f"Модель {self.model} не найдена. Укажите GEMINI_MODEL в .env. {e}") from None
+                if missing:
+                    raise LLMFatal(f"Модель {model} не найдена. Укажите GEMINI_MODEL в .env. {e}") from None
+                raise
             except LLMFatal:
                 raise
             except LLMError as e:

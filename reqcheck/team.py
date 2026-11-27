@@ -8,7 +8,7 @@ from difflib import SequenceMatcher
 
 from . import prompts
 from .checker import Defect, Stats, _clean, _doc_context, build_defect, req_list
-from .criteria import ALL, SEVERITY_ICON, SEVERITY_RANK, norm_severity
+from .criteria import ALL, SEVERITY_ICON, SEVERITY_RANK, cap_severity, norm_severity
 from .document import Anchor, Document, normalize
 from .llm import BaseLLM, LLMError, LLMFatal, as_list, log
 from .segmenter import Requirement
@@ -32,6 +32,10 @@ def _group(criterion: str) -> int:
     return -1
 
 
+def _is_true(value) -> bool:
+    return value is True or str(value).strip().lower() in ("true", "1", "да", "yes")
+
+
 # --- эксперты ----------------------------------------------------------------
 def run_experts(doc: Document, reqs: list[Requirement], llm: BaseLLM, stats: Stats,
                 workers: int, doc_limit: int) -> list[Defect]:
@@ -43,7 +47,11 @@ def run_experts(doc: Document, reqs: list[Requirement], llm: BaseLLM, stats: Sta
         try:
             data = llm.ask_json(f"expert_{key}", prompts.SYSTEM, prompts.EXPERT % {
                 "key": key.upper(), "title": title, "focus": prompts.EXPERT_FOCUS[key], "doc": context})
-            return key, [x for x in as_list(data.get("findings")) if isinstance(x, dict)]
+            found = [x for x in as_list(data.get("findings")) if isinstance(x, dict)]
+            # Эксперт ведёт протокол сверок и сам помечает, где нашёл дефект. Отдельного списка «итоговых»
+            # находок нет: слабые модели записывали расхождение в протокол и забывали перенести его в итог.
+            found += [x for x in as_list(data.get("checks")) if isinstance(x, dict) and _is_true(x.get("defect"))]
+            return key, found
         except LLMFatal:
             raise
         except LLMError as e:
@@ -65,7 +73,22 @@ def run_experts(doc: Document, reqs: list[Requirement], llm: BaseLLM, stats: Sta
 
 # --- слияние дублей ----------------------------------------------------------
 def _overlap(a: Defect, b: Defect) -> bool:
-    return any(x.line_start <= y.line_end and y.line_start <= x.line_end for x in a.anchors for y in b.anchors)
+    """Замечания указывают на одно и то же место.
+
+    Одной общей строки мало: противоречие «тип поля в запросе и ответе» и противоречие «единицы в данных и в API»
+    оба ссылаются на строку параметра запроса, но это разные дефекты, и сливать их нельзя. Поэтому требуется,
+    чтобы главная цитата каждого замечания лежала среди мест другого, либо чтобы главные цитаты стояли рядом
+    (соседние строки одной таблицы) и хотя бы одна из них была среди мест другого замечания.
+    """
+    def hit(x, others) -> bool:
+        return any(x.line_start <= y.line_end and y.line_start <= x.line_end for y in others)
+
+    if not a.anchors or not b.anchors:
+        return False
+    pa, pb = a.anchors[0], b.anchors[0]
+    a_in_b, b_in_a = hit(pa, b.anchors), hit(pb, a.anchors)
+    near = abs(pa.line_start - pb.line_start) <= 2
+    return (a_in_b and b_in_a) or (near and (a_in_b or b_in_a))
 
 
 def _similar(a: str, b: str) -> float:
@@ -82,7 +105,10 @@ def merge_duplicates(defects: list[Defect]) -> list[Defect]:
             if not _overlap(m, d):
                 continue
             same_kind = m.criterion == d.criterion or (_group(m.criterion) == _group(d.criterion) != -1)
-            if same_kind or _similar(m.problem, d.problem) >= 0.5:
+            shared = sum(any(x.line_start <= y.line_end and y.line_start <= x.line_end for y in d.anchors)
+                         for x in m.anchors)
+            # Одна строка может содержать несколько независимых проблем.
+            if (same_kind and shared >= 2) or _similar(m.problem, d.problem) >= 0.5:
                 target = m
                 break
         if target is None:
@@ -149,11 +175,12 @@ def run_critic(doc: Document, defects: list[Defect], llm: BaseLLM, stats: Stats,
                 continue
             d.critic = verdict
             d.critic_reason = _clean(r.get("reason"), 300)
-            if verdict in ("downgrade", "upgrade"):
-                new = norm_severity(str(r.get("severity") or ""), d.severity)
+            if verdict in ("confirm", "downgrade", "upgrade"):
+                new = cap_severity(d.criterion, norm_severity(str(r.get("severity") or ""), d.severity))
                 worse = SEVERITY_RANK[new] < SEVERITY_RANK[d.severity]
-                if (verdict == "upgrade") == worse and new != d.severity:
+                if new != d.severity and (verdict == "confirm" or (verdict == "upgrade") == worse):
                     d.severity = new
+                    d.critic = "upgrade" if worse else "downgrade"
                 else:
                     d.critic = "confirm"
 
@@ -224,6 +251,9 @@ def build_questions(doc: Document, defects: list[Defect], llm: BaseLLM | None, s
                     continue
                 prio = str(x.get("priority") or "").strip().lower()
                 prio = prio if prio in PRIORITY_RANK else _PRIORITY_ALIASES.get(prio, "important")
+                if ids:
+                    severity = min((by_id[did].severity for did in ids), key=SEVERITY_RANK.get)
+                    prio = {"critical": "blocking", "major": "important", "minor": "nice"}[severity]
                 options = [_clean(o, 200) for o in as_list(x.get("options")) if isinstance(o, (str, int, float)) and str(o).strip()][:4]
                 questions.append(Question("", text, _clean(x.get("why"), 300), options,
                                           _clean(x.get("role"), 60) or "аналитик", prio, anchor, ids))
@@ -234,10 +264,19 @@ def build_questions(doc: Document, defects: list[Defect], llm: BaseLLM | None, s
             log(f"  ! вопросы: {e}")
     if not questions:
         questions = _from_defects(active)
+    else:
+        # Интервьюер может ответить только по части списка. Не теряем вопросы
+        # по серьёзным дефектам, которые уже сформулировали проверяющие.
+        covered = {did for q in questions for did in q.defect_ids}
+        questions += _from_defects([d for d in active if d.did not in covered and d.severity != "minor"])
     # убираем повторы и упорядочиваем: сначала блокирующие
     uniq: list[Question] = []
     for q in questions:
-        if any(_similar(q.text, u.text) >= 0.8 for u in uniq):
+        duplicate = next((u for u in uniq if _similar(q.text, u.text) >= 0.8), None)
+        if duplicate is not None:
+            duplicate.defect_ids = list(dict.fromkeys(duplicate.defect_ids + q.defect_ids))
+            if PRIORITY_RANK[q.priority] < PRIORITY_RANK[duplicate.priority]:
+                duplicate.priority = q.priority
             continue
         uniq.append(q)
     uniq.sort(key=lambda q: (PRIORITY_RANK.get(q.priority, 1), q.anchor.line_start if q.anchor else 0))

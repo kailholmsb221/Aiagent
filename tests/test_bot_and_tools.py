@@ -110,3 +110,37 @@ def test_public_repo_has_no_secrets_or_private_engine():
     assert ".env" in ignore and "local/" in ignore
     example = (ROOT / ".env.example").read_text(encoding="utf-8")
     assert "GEMINI_API_KEY=\n" in example  # в примере ключ пустой
+
+
+def test_train_score_never_reads_test_labels(tmp_path, monkeypatch):
+    import score
+
+    dataset, reports = tmp_path / "dataset", tmp_path / "reports"
+    labels = dataset / "labels"
+    labels.mkdir(parents=True)
+    reports.mkdir()
+    (dataset / "split.csv").write_text("doc_id,split\nA,train\nB,test\n", encoding="utf-8")
+    (labels / "A.json").write_text(json.dumps({"doc_id": "A", "quality": "excellent", "defects": []}), encoding="utf-8")
+    (labels / "B.json").write_text("must never be opened", encoding="utf-8")
+    (reports / "A.json").write_text(json.dumps({"quality_class": "excellent", "verdict": "yes", "defects": []}), encoding="utf-8")
+    original = Path.read_text
+
+    def guarded(path, *args, **kwargs):
+        assert path != labels / "B.json", "train scoring opened a test answer key"
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", guarded)
+    assert score.main(["--dataset", str(dataset), "--split", "train", "--reports", str(reports)]) == 0
+
+
+def test_explicit_document_selection_still_respects_dataset_split(tmp_path, monkeypatch):
+    import eval_dataset
+
+    dataset = tmp_path / "dataset"
+    dataset.mkdir()
+    (dataset / "split.csv").write_text("doc_id,split\nA,train\nB,test\n", encoding="utf-8")
+    (dataset / "manifest.csv").write_text("doc_id,quality,format,file\nB,bad,docx,hidden.docx\n", encoding="utf-8")
+    monkeypatch.setattr(eval_dataset, "load_env", lambda: None)
+    assert eval_dataset.main(["--dataset", str(dataset), "--split", "train", "--only", "B",
+                              "--out", str(tmp_path / "out")]) == 0
+    assert not list((tmp_path / "out").iterdir())

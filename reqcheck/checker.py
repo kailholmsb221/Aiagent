@@ -6,10 +6,11 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from . import prompts
-from .criteria import SEVERITY_RANK, SET_KEYS, norm_criterion, norm_severity
+from .criteria import SEVERITY_RANK, SET_KEYS, cap_severity, norm_criterion, norm_severity
 from .document import Anchor, Document, normalize
 from .llm import BaseLLM, LLMError, LLMFatal, as_list, log
 from .segmenter import Requirement
+from .rules import classify_finding
 
 
 @dataclass
@@ -97,7 +98,9 @@ def build_defect(doc: Document, f: dict, source: str, reqs: list[Requirement], s
             req_ids.append(rid)
     if scope == "requirement" and not req_ids:
         scope = "set"
-    return Defect("", norm_severity(str(f.get("severity") or "")), criterion, anchors, problem,
+    severity = cap_severity(criterion, norm_severity(str(f.get("severity") or "")))
+    criterion, severity = classify_finding(criterion, severity, str(f.get("quote") or ""), problem)
+    return Defect("", severity, criterion, anchors, problem,
                   _clean(f.get("fix")), _clean(f.get("question"), 400), req_ids, [source], scope)
 
 

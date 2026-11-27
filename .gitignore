@@ -19,6 +19,7 @@ blind_key.csv
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.pytest_tmp*/
 .venv/
 venv/
 env/

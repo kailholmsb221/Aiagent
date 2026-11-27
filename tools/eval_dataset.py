@@ -64,7 +64,7 @@ def main(argv=None) -> int:
         q = QUALITY.get(r["quality"], r["quality"])
         if only and r["doc_id"] not in only:
             continue
-        if not only and args.split != "all" and split.get(r["doc_id"]) != args.split:
+        if args.split != "all" and split.get(r["doc_id"]) != args.split:
             continue
         if want_q and q not in want_q or want_f and r["format"] not in want_f:
             continue

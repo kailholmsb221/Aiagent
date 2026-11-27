@@ -89,6 +89,50 @@ def test_questions_are_anchored_and_ordered(tmp_path, settings):
     assert "Варианты ответа" in report.read_text(encoding="utf-8")
 
 
+def test_interviewer_cannot_hide_or_deprioritize_questions_for_critical_defects(tmp_path, settings):
+    from reqcheck.checker import Defect, Stats
+    from reqcheck.document import Document
+    from reqcheck.team import build_questions
+
+    doc = Document.load([DOC])
+    a = doc.locate("Месяц определяется по дате совершения покупки в Алматы")
+    b = doc.locate("Сервис передаёт push на отправку в течение минуты после получения события")
+    defects = [
+        Defect("D-001", "critical", "consistent", [a], "Даты расходятся.", "",
+               question="Какое правило определяет расчётный месяц?"),
+        Defect("D-002", "critical", "verifiable", [b], "Нет способа измерения.", "",
+               question="Как измеряется срок отправки уведомления?"),
+    ]
+
+    class Partial(FakeLLM):
+        def _questions(self, user, task):
+            return {"questions": [{"text": defects[0].question, "priority": "nice",
+                                   "quote": a.quote, "defect_ids": ["D-001"],
+                                   "options": ["Дата операции", "Дата обработки"]}]}
+
+    questions = build_questions(doc, defects, Partial(settings), Stats(), 120_000)
+    assert len(questions) == 2
+    assert {did for q in questions for did in q.defect_ids} == {"D-001", "D-002"}
+    assert all(q.priority == "blocking" for q in questions)
+
+
+def test_critic_final_severity_is_respected_even_with_confirm_label(settings):
+    from reqcheck.checker import Defect, Stats
+    from reqcheck.document import Document
+    from reqcheck.team import run_critic
+
+    doc = Document.load([DOC])
+    anchor = doc.locate("Сервис передаёт push на отправку в течение минуты после получения события")
+    defect = Defect("D-001", "critical", "verifiable", [anchor], "Описание проблемы.", "")
+
+    class Critic(FakeLLM):
+        def _critic(self, user, task):
+            return {"reviews": [{"did": "D-001", "verdict": "confirm", "severity": "major"}]}
+
+    run_critic(doc, [defect], Critic(settings), Stats(), 120_000)
+    assert defect.severity == "major" and defect.critic == "downgrade"
+
+
 def test_rules_find_placeholder_and_get_for_write(tmp_path, settings):
     res, _ = _run(tmp_path, settings)
     by_source = {s for d in res.defects for s in d.sources}
@@ -115,6 +159,57 @@ def test_fast_mode_skips_experts_and_critic(tmp_path, settings):
     res = pipeline.run([DOC], report, settings, llm=llm)
     assert not any(t.startswith(("EXPERT", "CRITIC", "CASES", "QUESTIONS")) for t in llm.tasks)
     assert res.questions  # вопросы собраны из замечаний без отдельного запроса
+
+
+def test_expert_checks_marked_as_defect_become_findings(tmp_path, settings):
+    """Эксперт ведёт протокол сверок; дефектом становится только запись с defect=true и настоящей цитатой."""
+    class Protocol(FakeLLM):
+        def _expert(self, user, task):
+            if task != "EXPERT_OMISSIONS":
+                return {"checks": []}
+            return {"checks": [
+                {"check": 1, "quote": "Когда расходы переходят от суммы ниже порога", "result": "сходится", "defect": False,
+                 "problem": "Эта запись не дефект и в отчёт попасть не должна."},
+                {"check": 1, "quote": "Когда расходы переходят от суммы ниже порога", "result": "не описано", "defect": True,
+                 "criterion": "complete", "severity": "major", "fix": "Описать поведение.",
+                 "problem": "Не описано поведение, если расходы уже выше порога в момент включения уведомления."},
+                {"check": 3, "quote": FAKE_QUOTE, "result": "выдумано", "defect": "true",
+                 "problem": "Запись с выдуманной цитатой должна быть отброшена."}]}
+
+    report = tmp_path / "r.md"
+    res = pipeline.run([DOC], report, settings, llm=Protocol(settings))
+    found = [d for d in res.defects if "уже выше порога" in d.problem]
+    assert len(found) == 1 and found[0].anchors[0].line_start == 39 and found[0].anchors[0].verified
+    text = report.read_text(encoding="utf-8")
+    assert "в отчёт попасть не должна" not in text and FAKE_QUOTE not in text
+
+
+def test_severity_scale_is_enforced_by_code_and_distinct_defects_are_not_merged(tmp_path, settings):
+    """Модель не может объявить критичным то, что по шкале критичным не бывает, а слияние дублей не глотает
+    разные дефекты, у которых совпала одна вспомогательная строка."""
+    class Loud(FakeLLM):
+        def _expert(self, user, task):
+            if task == "EXPERT_API":
+                return {"checks": [
+                    {"check": 1, "defect": True, "criterion": "consistent", "severity": "critical",
+                     "quote": "| **REST type** | GET |", "problem": "Сохранение данных описано через HTTP GET вместо POST."},
+                    {"check": 3, "defect": True, "criterion": "consistent", "severity": "minor",
+                     "quote": "| `amount` | string | При успехе | Порог в тенге | `limit_kzt` |",
+                     "related_quote": "| `amount` | integer | 32 bit | Да | 1 000–1 000 000 | Порог в тенге | `limit_kzt` |",
+                     "problem": "Тип поля amount в запросе integer, а в ответе string."}]}
+            if task == "EXPERT_TERMS":
+                return {"checks": [
+                    {"check": 2, "defect": True, "criterion": "consistent", "severity": "major",
+                     "quote": "сумму покупки в тиынах, признак отправки и порог в тенге",
+                     "related_quote": "| `amount` | integer | 32 bit | Да | 1 000–1 000 000 | Порог в тенге | `limit_kzt` |",
+                     "problem": "Сумма покупки хранится в тиынах, а порог в тенге: без пересчёта сравнение ошибётся в 100 раз."}]}
+            return {"checks": []}
+
+    res = pipeline.run([DOC], tmp_path / "r.md", settings, llm=Loud(settings))
+    get = [d for d in res.defects if "HTTP GET" in d.problem]
+    assert get and all(d.severity == "major" for d in get)  # appropriate выше major не поднимается
+    kinds = {("тиынах" in d.problem, "integer" in d.problem) for d in res.defects}
+    assert (True, False) in kinds and (False, True) in kinds  # единицы и тип поля остались двумя дефектами
 
 
 def test_document_set_is_checked_across_files(tmp_path, settings):

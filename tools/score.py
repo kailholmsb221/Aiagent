@@ -99,9 +99,10 @@ def main(argv=None) -> int:
     verdicts = defaultdict(Counter)
     missing, docs = [], 0
     for lf in sorted(labels_dir.glob("*.json")):
-        lab = json.loads(lf.read_text(encoding="utf-8"))
-        if split and args.split != "all" and split.get(lab["doc_id"]) != args.split:
+        # Фильтруем по имени до чтения ключа: оценка train не открывает test-разметку.
+        if split and args.split != "all" and split.get(lf.stem) != args.split:
             continue
+        lab = json.loads(lf.read_text(encoding="utf-8"))
         rp = Path(args.reports) / f"{lab['doc_id']}.json"
         if not rp.is_file():
             missing.append(lab["doc_id"])
