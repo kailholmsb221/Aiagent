@@ -1,0 +1,20 @@
+{
+  "doc_id": "XLSX-EXC-L01",
+  "file": "xlsx/excellent/XLSX-EXC-L01_bank_certificates.xlsx",
+  "format": "xlsx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "large",
+  "pages": 10,
+  "template": "register",
+  "feature_key": "bank_certificates",
+  "feature": "Заказ банковских справок онлайн",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 12,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

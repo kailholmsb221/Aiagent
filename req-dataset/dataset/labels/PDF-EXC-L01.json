@@ -1,0 +1,20 @@
+{
+  "doc_id": "PDF-EXC-L01",
+  "file": "pdf/excellent/PDF-EXC-L01_deposit_open.pdf",
+  "format": "pdf",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "large",
+  "pages": 10,
+  "template": "ieee",
+  "feature_key": "deposit_open",
+  "feature": "Открытие онлайн-депозита",
+  "requirements": {
+    "functional": 12,
+    "nonfunctional": 14,
+    "acceptance": 5
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

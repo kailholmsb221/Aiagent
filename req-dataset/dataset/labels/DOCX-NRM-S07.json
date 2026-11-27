@@ -1,0 +1,124 @@
+{
+  "doc_id": "DOCX-NRM-S07",
+  "file": "docx/normal/DOCX-NRM-S07_scheduled_transfers.docx",
+  "format": "docx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 5,
+  "template": "ieee",
+  "feature_key": "scheduled_transfers",
+  "feature": "Отложенные и регулярные переводы",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "critical": 1,
+    "major": 2,
+    "minor": 1
+  },
+  "defects": [
+    {
+      "id": "DOCX-NRM-S07-D01",
+      "type": "contradiction_acceptance",
+      "type_ru": "Критерий приёмки противоречит требованию",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "set",
+      "requirement_ids": [
+        "AC-03"
+      ],
+      "location": "раздел «3.7. Критерии приёмки», таблица «Критерии приёмки», строка «AC-03»",
+      "cell": null,
+      "page": 4,
+      "quote": "Отмена недоступна",
+      "fragment": "Отмена недоступна",
+      "also": [],
+      "related": [
+        {
+          "location": "раздел «3.2. Функциональные требования», FR-07",
+          "requirement_id": "FR-07",
+          "quote": "Клиент изменяет сумму, дату или отменяет отложенный перевод не позднее 23:59 дня, предшествующего исполнению.",
+          "page": 2
+        }
+      ],
+      "description": "Ожидаемый результат критерия приёмки противоречит функциональному требованию: тест будет проверять поведение, которое требование запрещает.",
+      "fix": "Исправить ожидаемый результат в соответствии с требованием (или требование — если верен критерий) и согласовать с владельцем продукта."
+    },
+    {
+      "id": "DOCX-NRM-S07-D02",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-08"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-08",
+      "cell": null,
+      "page": 2,
+      "quote": "Реквизиты получателя проверяются в момент исполнения.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «если получатель недоступен, перевод не выполняется, клиент получает push»."
+    },
+    {
+      "id": "DOCX-NRM-S07-D03",
+      "type": "open_list",
+      "type_ru": "Открытое перечисление",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-02"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-02",
+      "cell": null,
+      "page": 2,
+      "quote": "Регулярный перевод имеет периодичность еженедельно, ежемесячно, ежеквартально и т. п. и дату окончания или количество повторов.",
+      "fragment": "и т. п.",
+      "also": [],
+      "related": [],
+      "description": "Открытое перечисление «и т. п.»: неясно, какие ещё случаи входят в требование.",
+      "fix": "Перечислить все случаи исчерпывающе и убрать «и т. п.»."
+    },
+    {
+      "id": "DOCX-NRM-S07-D04",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-03"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-03",
+      "cell": null,
+      "page": 2,
+      "quote": "У клиента может быть не более 20 активных отложенных переводов.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при превышении выводится сообщение»."
+    }
+  ]
+}

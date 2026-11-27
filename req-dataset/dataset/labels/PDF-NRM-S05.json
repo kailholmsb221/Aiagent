@@ -1,0 +1,145 @@
+{
+  "doc_id": "PDF-NRM-S05",
+  "file": "pdf/normal/PDF-NRM-S05_fraud_confirm.pdf",
+  "format": "pdf",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 4,
+  "template": "ieee",
+  "feature_key": "fraud_confirm",
+  "feature": "Подтверждение подозрительной операции",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 5,
+  "severity_counts": {
+    "major": 3,
+    "minor": 1,
+    "critical": 1
+  },
+  "defects": [
+    {
+      "id": "PDF-NRM-S05-D01",
+      "type": "unverifiable_requirement",
+      "type_ru": "Непроверяемое требование",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-04"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-04",
+      "cell": null,
+      "page": 2,
+      "quote": "Система должна корректно обрабатывать все возможные ошибки и исключительные ситуации.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Общая формулировка без измеримого результата: невозможно составить тест «прошёл / не прошёл».",
+      "fix": "Заменить перечнем конкретных ситуаций и ожидаемой реакции системы на каждую."
+    },
+    {
+      "id": "PDF-NRM-S05-D02",
+      "type": "unverifiable_requirement",
+      "type_ru": "Непроверяемое требование",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-05"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-05",
+      "cell": null,
+      "page": 2,
+      "quote": "Система должна корректно обрабатывать все возможные ошибки и исключительные ситуации.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Общая формулировка без измеримого результата: невозможно составить тест «прошёл / не прошёл».",
+      "fix": "Заменить перечнем конкретных ситуаций и ожидаемой реакции системы на каждую."
+    },
+    {
+      "id": "PDF-NRM-S05-D03",
+      "type": "missing_priority",
+      "type_ru": "Нет приоритетов",
+      "criterion": "ranked",
+      "criterion_ru": "Ранжирование",
+      "standard": "IEEE 830 §4.3.5",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "document",
+      "requirement_ids": [
+        "FR-01"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-01",
+      "cell": null,
+      "page": 2,
+      "quote": "Подозрительная операция — операция с оценкой антифрода не ниже 700 баллов; такая операция приостанавливается до решения клиента.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "У требований не указан приоритет: при нехватке времени непонятно, что можно отложить.",
+      "fix": "Указать приоритет каждого требования (например, Must / Should / Could)."
+    },
+    {
+      "id": "PDF-NRM-S05-D04",
+      "type": "unit_mismatch",
+      "type_ru": "Смешение единиц",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «3.5. Логическая модель данных», таблица «Модель данных: решений по подозрительным операциям», строка «amount»",
+      "cell": null,
+      "page": 3,
+      "quote": "Сумма в тиынах",
+      "fragment": "тиынах",
+      "also": [],
+      "related": [],
+      "description": "В модели данных сумма хранится в тиынах, а в требованиях и API — в тенге; не задано правило пересчёта и округления.",
+      "fix": "Указать одну единицу (тенге с двумя знаками после запятой) или явно описать пересчёт."
+    },
+    {
+      "id": "PDF-NRM-S05-D05",
+      "type": "contradiction_acceptance",
+      "type_ru": "Критерий приёмки противоречит требованию",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "set",
+      "requirement_ids": [
+        "AC-03"
+      ],
+      "location": "раздел «3.7. Критерии приёмки», таблица «Критерии приёмки», строка «AC-03»",
+      "cell": null,
+      "page": 3,
+      "quote": "Операция проведена",
+      "fragment": "Операция проведена",
+      "also": [],
+      "related": [
+        {
+          "location": "раздел «3.2. Функциональные требования», FR-08",
+          "requirement_id": "FR-08",
+          "quote": "Для «Это я» по сумме больше 200 000 ₸ требуется биометрия; при неуспешной биометрии операция отклоняется.",
+          "page": 2
+        }
+      ],
+      "description": "Ожидаемый результат критерия приёмки противоречит функциональному требованию: тест будет проверять поведение, которое требование запрещает.",
+      "fix": "Исправить ожидаемый результат в соответствии с требованием (или требование — если верен критерий) и согласовать с владельцем продукта."
+    }
+  ]
+}

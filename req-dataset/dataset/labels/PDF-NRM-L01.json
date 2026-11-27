@@ -1,0 +1,168 @@
+{
+  "doc_id": "PDF-NRM-L01",
+  "file": "pdf/normal/PDF-NRM-L01_bnpl_installments.pdf",
+  "format": "pdf",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "large",
+  "pages": 10,
+  "template": "bank",
+  "feature_key": "bnpl_installments",
+  "feature": "Рассрочка на покупку по карте",
+  "requirements": {
+    "functional": 11,
+    "nonfunctional": 16,
+    "acceptance": 5
+  },
+  "defects_total": 6,
+  "severity_counts": {
+    "minor": 4,
+    "critical": 1,
+    "major": 1
+  },
+  "defects": [
+    {
+      "id": "PDF-NRM-L01-D01",
+      "type": "duplicate_requirement",
+      "type_ru": "Дублирование",
+      "criterion": "necessary",
+      "criterion_ru": "Необходимость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 a",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-11"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-11",
+      "cell": null,
+      "page": 3,
+      "quote": "Клиент может погасить рассрочку досрочно в любой момент без комиссии.",
+      "fragment": null,
+      "also": [],
+      "related": [
+        {
+          "location": "раздел «Функциональные требования», ФТ-08",
+          "requirement_id": "ФТ-08",
+          "quote": "Клиент может погасить рассрочку досрочно в любой момент без комиссии.",
+          "page": 3
+        }
+      ],
+      "description": "Требование дословно повторяет другое требование документа: дубли расходятся при изменениях.",
+      "fix": "Удалить дубль и оставить одно требование."
+    },
+    {
+      "id": "PDF-NRM-L01-D02",
+      "type": "not_singular",
+      "type_ru": "Неединичное требование",
+      "criterion": "singular",
+      "criterion_ru": "Единичность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 e",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-01"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-01",
+      "cell": null,
+      "page": 2,
+      "quote": "В истории операций рядом с покупкой отображается кнопка «В рассрочку», если покупка соответствует условиям рассрочки. Кроме того, в рассрочку можно перевести покупку от 20 000 ₸ до 1 500 000 ₸, совершённую не более 14 дней назад; для остальных покупок кнопка не отображается.",
+      "fragment": "Кроме того,",
+      "also": [],
+      "related": [],
+      "description": "В одном пункте объединены два независимых требования: их нельзя отдельно приоритизировать, трассировать и проверить.",
+      "fix": "Разделить пункт на два требования с собственными идентификаторами."
+    },
+    {
+      "id": "PDF-NRM-L01-D03",
+      "type": "unverifiable_nfr",
+      "type_ru": "Непроверяемое НФТ",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "requirement",
+      "requirement_ids": [
+        "НФТ-15"
+      ],
+      "location": "раздел «Нефункциональные требования», НФТ-15",
+      "cell": null,
+      "page": 3,
+      "quote": "Сервис должен быть максимально доступным и безопасным.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Нефункциональное требование сформулировано оценочными словами без метрики и способа измерения.",
+      "fix": "Задать метрику, порог и условия измерения, например: «Персональные данные обрабатываются в соответствии с Законом РК «О персональных данных и их защите»; данные хранятся на серверах в Республике Казахстан.»"
+    },
+    {
+      "id": "PDF-NRM-L01-D04",
+      "type": "api_type_mismatch",
+      "type_ru": "Несогласованный тип поля API",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «POST /installments — Оформление рассрочки», таблица «Ответ POST /installments», строка «amount»",
+      "cell": null,
+      "page": 4,
+      "quote": "amount",
+      "fragment": "amount",
+      "also": [],
+      "related": [],
+      "description": "Поле «amount» в запросе имеет тип integer, а в ответе — string: клиентский код должен по-разному разбирать одно значение.",
+      "fix": "Использовать один тип для «amount» в запросе и ответе (integer)."
+    },
+    {
+      "id": "PDF-NRM-L01-D05",
+      "type": "not_singular",
+      "type_ru": "Неединичное требование",
+      "criterion": "singular",
+      "criterion_ru": "Единичность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 e",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-07"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-07",
+      "cell": null,
+      "page": 2,
+      "quote": "Платёж списывается автоматически с карты в день, соответствующий дате оформления; при недостатке средств повторная попытка выполняется ежедневно 3 дня, затем начисляется штраф 0,5% от платежа за каждый день просрочки. Кроме того, при возврате покупки продавцом остаток рассрочки погашается суммой возврата, излишек зачисляется на карту.",
+      "fragment": "Кроме того,",
+      "also": [],
+      "related": [],
+      "description": "В одном пункте объединены два независимых требования: их нельзя отдельно приоритизировать, трассировать и проверить.",
+      "fix": "Разделить пункт на два требования с собственными идентификаторами."
+    },
+    {
+      "id": "PDF-NRM-L01-D06",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-04"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-04",
+      "cell": null,
+      "page": 2,
+      "quote": "Сумма покупки не должна превышать доступный лимит рассрочки.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при превышении выводится «Доступно для рассрочки: N ₸»»."
+    }
+  ]
+}

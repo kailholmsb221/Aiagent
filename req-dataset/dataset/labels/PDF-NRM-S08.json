@@ -1,0 +1,112 @@
+{
+  "doc_id": "PDF-NRM-S08",
+  "file": "pdf/normal/PDF-NRM-S08_savings_goals.pdf",
+  "format": "pdf",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 4,
+  "template": "agile",
+  "feature_key": "savings_goals",
+  "feature": "Цели накоплений",
+  "requirements": {
+    "functional": 11,
+    "nonfunctional": 6,
+    "acceptance": 4
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "major": 3,
+    "minor": 1
+  },
+  "defects": [
+    {
+      "id": "PDF-NRM-S08-D01",
+      "type": "unit_mismatch",
+      "type_ru": "Смешение единиц",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «Данные», таблица «Модель данных: целей накоплений», строка «target»",
+      "cell": null,
+      "page": 3,
+      "quote": "Сумма цели в тиынах",
+      "fragment": "тиынах",
+      "also": [],
+      "related": [],
+      "description": "В модели данных сумма хранится в тиынах, а в требованиях и API — в тенге; не задано правило пересчёта и округления.",
+      "fix": "Указать одну единицу (тенге с двумя знаками после запятой) или явно описать пересчёт."
+    },
+    {
+      "id": "PDF-NRM-S08-D02",
+      "type": "api_type_mismatch",
+      "type_ru": "Несогласованный тип поля API",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «POST /savings/goals — Создание цели», таблица «Ответ POST /savings/goals», строка «target»",
+      "cell": null,
+      "page": 3,
+      "quote": "target",
+      "fragment": "target",
+      "also": [],
+      "related": [],
+      "description": "Поле «target» в запросе имеет тип integer, а в ответе — string: клиентский код должен по-разному разбирать одно значение.",
+      "fix": "Использовать один тип для «target» в запросе и ответе (integer)."
+    },
+    {
+      "id": "PDF-NRM-S08-D03",
+      "type": "unverifiable_requirement",
+      "type_ru": "Непроверяемое требование",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-08"
+      ],
+      "location": "раздел «Бизнес-правила», BR-08",
+      "cell": null,
+      "page": 2,
+      "quote": "Система должна корректно обрабатывать все возможные ошибки и исключительные ситуации.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Общая формулировка без измеримого результата: невозможно составить тест «прошёл / не прошёл».",
+      "fix": "Заменить перечнем конкретных ситуаций и ожидаемой реакции системы на каждую."
+    },
+    {
+      "id": "PDF-NRM-S08-D04",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-02"
+      ],
+      "location": "раздел «Бизнес-правила», BR-02",
+      "cell": null,
+      "page": 1,
+      "quote": "У клиента может быть не более 5 активных целей.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при попытке создать больше выводится «Можно иметь не более 5 целей»»."
+    }
+  ]
+}

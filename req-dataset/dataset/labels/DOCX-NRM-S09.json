@@ -1,0 +1,99 @@
+{
+  "doc_id": "DOCX-NRM-S09",
+  "file": "docx/normal/DOCX-NRM-S09_swift_transfer.docx",
+  "format": "docx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 4,
+  "template": "agile",
+  "feature_key": "swift_transfer",
+  "feature": "Международный перевод SWIFT",
+  "requirements": {
+    "functional": 9,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 3,
+  "severity_counts": {
+    "minor": 2,
+    "major": 1
+  },
+  "defects": [
+    {
+      "id": "DOCX-NRM-S09-D01",
+      "type": "open_list",
+      "type_ru": "Открытое перечисление",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-01"
+      ],
+      "location": "раздел «Бизнес-правила», BR-01",
+      "cell": null,
+      "page": 2,
+      "quote": "Отправитель выбирает счёт в USD или EUR и вводит данные бенефициара: ФИО латиницей, адрес, IBAN или номер счёта, BIC банка и т. п..",
+      "fragment": "и т. п.",
+      "also": [],
+      "related": [],
+      "description": "Открытое перечисление «и т. п.»: неясно, какие ещё случаи входят в требование.",
+      "fix": "Перечислить все случаи исчерпывающе и убрать «и т. п.»."
+    },
+    {
+      "id": "DOCX-NRM-S09-D02",
+      "type": "inconsistent_terminology",
+      "type_ru": "Разнобой терминов",
+      "criterion": "conforming",
+      "criterion_ru": "Соответствие шаблону и терминологии",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 i",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-05",
+        "BR-02"
+      ],
+      "location": "раздел «Бизнес-правила», BR-05",
+      "cell": null,
+      "page": 2,
+      "quote": "Комиссия — 0,3% (мин. 15 USD) от суммы, списывается со счёта отправителя отдельно; расходы банков-посредников оплачивает адресат (тип OUR недоступен).",
+      "fragment": "адресат",
+      "also": [
+        {
+          "location": "раздел «Бизнес-правила», BR-02",
+          "quote": "BIC проверяется по справочнику SWIFT; приложение показывает название и страну банка адресата; при неизвестном BIC выводится «Банк не найден, проверьте BIC»."
+        }
+      ],
+      "related": [],
+      "description": "Одно понятие названо по-разному: «бенефициар» и «адресат». Читатель не понимает, одна это сущность или разные.",
+      "fix": "Использовать везде термин «бенефициар» и закрепить его в глоссарии."
+    },
+    {
+      "id": "DOCX-NRM-S09-D03",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-08"
+      ],
+      "location": "раздел «Бизнес-правила», BR-08",
+      "cell": null,
+      "page": 2,
+      "quote": "Поручения, подтверждённые до середины дня, отправляются в SWIFT в тот же день; остальные — следующим рабочим днём.",
+      "fragment": "середины дня",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «середины дня» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «15:00 по времени Астаны в рабочий день»."
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "doc_id": "XLSX-NRM-S07",
+  "file": "xlsx/normal/XLSX-NRM-S07_payment_templates.xlsx",
+  "format": "xlsx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 6,
+  "template": "matrix",
+  "feature_key": "payment_templates",
+  "feature": "Шаблоны платежей и переводов",
+  "requirements": {
+    "functional": 9,
+    "nonfunctional": 4,
+    "acceptance": 3
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "major": 2,
+    "minor": 2
+  },
+  "defects": [
+    {
+      "id": "XLSX-NRM-S07-D01",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-06"
+      ],
+      "location": "лист «Требования», ячейка C7 (REQ-06)",
+      "cell": "C7",
+      "page": null,
+      "quote": "Реквизиты получателя проверяются заново при каждом платеже из шаблона.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «если получатель больше не существует, выводится сообщение и шаблон помечается как недействительный»."
+    },
+    {
+      "id": "XLSX-NRM-S07-D02",
+      "type": "duplicate_requirement",
+      "type_ru": "Дублирование",
+      "criterion": "necessary",
+      "criterion_ru": "Необходимость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 a",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-09"
+      ],
+      "location": "лист «Требования», ячейка C10 (REQ-09)",
+      "cell": "C10",
+      "page": null,
+      "quote": "Клиент задаёт название шаблона до 40 символов; название должно быть уникальным среди шаблонов клиента, иначе выводится «Шаблон с таким названием уже есть».",
+      "fragment": null,
+      "also": [],
+      "related": [
+        {
+          "location": "лист «Требования», ячейка C4 (REQ-03)",
+          "requirement_id": "REQ-03",
+          "quote": "Клиент задаёт название шаблона до 40 символов; название должно быть уникальным среди шаблонов клиента, иначе выводится «Шаблон с таким названием уже есть».",
+          "page": null
+        }
+      ],
+      "description": "Требование дословно повторяет другое требование документа: дубли расходятся при изменениях.",
+      "fix": "Удалить дубль и оставить одно требование."
+    },
+    {
+      "id": "XLSX-NRM-S07-D03",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-04"
+      ],
+      "location": "лист «Требования», ячейка C5 (REQ-04)",
+      "cell": "C5",
+      "page": null,
+      "quote": "У клиента может быть не более 50 шаблонов.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при попытке создать больше выводится сообщение с предложением удалить неиспользуемые»."
+    },
+    {
+      "id": "XLSX-NRM-S07-D04",
+      "type": "open_list",
+      "type_ru": "Открытое перечисление",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-02"
+      ],
+      "location": "лист «Требования», ячейка C3 (REQ-02)",
+      "cell": "C3",
+      "page": null,
+      "quote": "Шаблон хранит тип платежа, реквизиты получателя, сумму, назначение и т. п.; сумму можно не сохранять.",
+      "fragment": "и т. п.",
+      "also": [],
+      "related": [],
+      "description": "Открытое перечисление «и т. п.»: неясно, какие ещё случаи входят в требование.",
+      "fix": "Перечислить все случаи исчерпывающе и убрать «и т. п.»."
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "doc_id": "XLSX-NRM-S10",
+  "file": "xlsx/normal/XLSX-NRM-S10_savings_goals.xlsx",
+  "format": "xlsx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 6,
+  "template": "register",
+  "feature_key": "savings_goals",
+  "feature": "Цели накоплений",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "critical": 1,
+    "major": 3
+  },
+  "defects": [
+    {
+      "id": "XLSX-NRM-S10-D01",
+      "type": "contradiction_value",
+      "type_ru": "Противоречие значений",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "лист «Данные и API», ячейка D15",
+      "cell": "D15",
+      "page": null,
+      "quote": "10 000 ₸ – 75 000 000 ₸",
+      "fragment": "75 000 000 ₸",
+      "also": [],
+      "related": [
+        {
+          "location": "лист «Требования», ячейка C2 (ФТ-01)",
+          "requirement_id": "ФТ-01",
+          "quote": "Клиент создаёт цель: название, сумма от 10 000 ₸ до 50 000 000 ₸, срок от 1 до 60 месяцев и картинка из галереи приложения.",
+          "page": null
+        }
+      ],
+      "description": "Значение «75 000 000 ₸» противоречит значению «50 000 000 ₸» в другом месте документа: разработка и тестирование получат разные ожидания.",
+      "fix": "Привести к единому значению «50 000 000 ₸» во всех разделах."
+    },
+    {
+      "id": "XLSX-NRM-S10-D02",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-02"
+      ],
+      "location": "лист «Требования», ячейка C3 (ФТ-02)",
+      "cell": "C3",
+      "page": null,
+      "quote": "У клиента может быть не более 5 активных целей.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при попытке создать больше выводится «Можно иметь не более 5 целей»»."
+    },
+    {
+      "id": "XLSX-NRM-S10-D03",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-08"
+      ],
+      "location": "лист «Требования», ячейка C9 (ФТ-08)",
+      "cell": "C9",
+      "page": null,
+      "quote": "Клиент снимает деньги с цели без потери вознаграждения.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при сумме больше остатка кнопка недоступна»."
+    },
+    {
+      "id": "XLSX-NRM-S10-D04",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-04"
+      ],
+      "location": "лист «Требования», ячейка C5 (ФТ-04)",
+      "cell": "C5",
+      "page": null,
+      "quote": "Клиент включает автопополнение: сумма и день месяца; перевод выполняется в выбранный день в 10:00.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при недостатке средств перевод пропускается, клиент получает push»."
+    }
+  ]
+}

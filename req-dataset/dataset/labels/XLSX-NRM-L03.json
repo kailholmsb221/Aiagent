@@ -1,0 +1,187 @@
+{
+  "doc_id": "XLSX-NRM-L03",
+  "file": "xlsx/normal/XLSX-NRM-L03_fx_exchange.xlsx",
+  "format": "xlsx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "large",
+  "pages": 10,
+  "template": "register",
+  "feature_key": "fx_exchange",
+  "feature": "Обмен валют в приложении",
+  "requirements": {
+    "functional": 11,
+    "nonfunctional": 16,
+    "acceptance": 4
+  },
+  "defects_total": 7,
+  "severity_counts": {
+    "major": 6,
+    "minor": 1
+  },
+  "defects": [
+    {
+      "id": "XLSX-NRM-L03-D01",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-06"
+      ],
+      "location": "лист «Требования», ячейка C7 (ФТ-06)",
+      "cell": "C7",
+      "page": null,
+      "quote": "При нажатии «Обменять» курс обмена фиксируется на короткое время; по истечении времени показывается новый курс и клиент подтверждает снова.",
+      "fragment": "короткое время",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «короткое время» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «30 секунд»."
+    },
+    {
+      "id": "XLSX-NRM-L03-D02",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-07"
+      ],
+      "location": "лист «Требования», ячейка C8 (ФТ-07)",
+      "cell": "C8",
+      "page": null,
+      "quote": "Операция выполняется сразу; деньги появляются на счёте зачисления.",
+      "fragment": "сразу",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «сразу» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «не позднее 3 секунд после подтверждения»."
+    },
+    {
+      "id": "XLSX-NRM-L03-D03",
+      "type": "inconsistent_terminology",
+      "type_ru": "Разнобой терминов",
+      "criterion": "conforming",
+      "criterion_ru": "Соответствие шаблону и терминологии",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 i",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-02",
+        "ФТ-10"
+      ],
+      "location": "лист «Требования», ячейка C3 (ФТ-02)",
+      "cell": "C3",
+      "page": null,
+      "quote": "Приложение показывает курс конвертации покупки и продажи и время его обновления; курс конвертации обновляется не реже 1 раза в 10 секунд.",
+      "fragment": "курс конвертации",
+      "also": [
+        {
+          "location": "лист «Требования», ячейка C11 (ФТ-10)",
+          "quote": "Квитанция, в которой указаны курс конвертации и суммы, доступна в истории операций в PDF."
+        }
+      ],
+      "related": [],
+      "description": "Одно понятие названо по-разному: «курс обмена» и «курс конвертации». Читатель не понимает, одна это сущность или разные.",
+      "fix": "Использовать везде термин «курс обмена» и закрепить его в глоссарии."
+    },
+    {
+      "id": "XLSX-NRM-L03-D04",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-05"
+      ],
+      "location": "лист «Требования», ячейка C6 (ФТ-05)",
+      "cell": "C6",
+      "page": null,
+      "quote": "Сумма операции — от 1 000 ₸ до 10 000 000 ₸ в эквиваленте.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при выходе за границы кнопка «Обменять» недоступна»."
+    },
+    {
+      "id": "XLSX-NRM-L03-D05",
+      "type": "missing_api_method",
+      "type_ru": "Нет метода API",
+      "criterion": "set_complete",
+      "criterion_ru": "Полнота набора",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 a",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "лист «Паспорт», ячейка B32",
+      "cell": "B32",
+      "page": null,
+      "quote": "Мобильное приложение получает текущие данные и сохраняет изменения операций обмена через API, описанный в разделе спецификации API.",
+      "fragment": "получает текущие данные",
+      "also": [],
+      "related": [],
+      "description": "Раздел интеграции ссылается на получение данных через API, но спецификация описывает только изменяющий метод; метода чтения нет.",
+      "fix": "Описать метод чтения (GET /fx/quotes) с параметрами, ответом и кодами ошибок."
+    },
+    {
+      "id": "XLSX-NRM-L03-D06",
+      "type": "api_wrong_http_method",
+      "type_ru": "Неверный HTTP-метод",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "лист «Данные и API», ячейка A11",
+      "cell": "A11",
+      "page": null,
+      "quote": "GET /fx/deals — Обмен валюты (параметры передаются в строке запроса)",
+      "fragment": "GET",
+      "also": [],
+      "related": [],
+      "description": "Операция «Обмен валюты» изменяет данные, но описана методом GET: нарушена семантика HTTP, параметры попадают в журналы и кэш прокси.",
+      "fix": "Использовать метод POST и передавать параметры в теле запроса."
+    },
+    {
+      "id": "XLSX-NRM-L03-D07",
+      "type": "unverifiable_requirement",
+      "type_ru": "Непроверяемое требование",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-03"
+      ],
+      "location": "лист «Требования», ячейка C4 (ФТ-03)",
+      "cell": "C4",
+      "page": null,
+      "quote": "При необходимости клиент может отменить операцию.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Общая формулировка без измеримого результата: невозможно составить тест «прошёл / не прошёл».",
+      "fix": "Заменить перечнем конкретных ситуаций и ожидаемой реакции системы на каждую."
+    }
+  ]
+}

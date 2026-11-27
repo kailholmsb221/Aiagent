@@ -1,0 +1,122 @@
+{
+  "doc_id": "DOCX-NRM-S06",
+  "file": "docx/normal/DOCX-NRM-S06_remote_kyc.docx",
+  "format": "docx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 5,
+  "template": "ieee",
+  "feature_key": "remote_kyc",
+  "feature": "Удалённая идентификация нового клиента",
+  "requirements": {
+    "functional": 9,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "minor": 2,
+    "major": 2
+  },
+  "defects": [
+    {
+      "id": "DOCX-NRM-S06-D01",
+      "type": "inconsistent_terminology",
+      "type_ru": "Разнобой терминов",
+      "criterion": "conforming",
+      "criterion_ru": "Соответствие шаблону и терминологии",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 i",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-05",
+        "FR-07"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-05",
+      "cell": null,
+      "page": 2,
+      "quote": "Кандидат проходит liveness-проверку: поворачивает голову по подсказкам на экране в течение 30 секунд.",
+      "fragment": "кандидат",
+      "also": [
+        {
+          "location": "раздел «3.2. Функциональные требования», FR-07",
+          "quote": "Допускается не более 3 попыток прохождения биометрии в сутки; после исчерпания попыток кандидат получает предложение прийти в отделение."
+        }
+      ],
+      "related": [],
+      "description": "Одно понятие названо по-разному: «заявитель» и «кандидат». Читатель не понимает, одна это сущность или разные.",
+      "fix": "Использовать везде термин «заявитель» и закрепить его в глоссарии."
+    },
+    {
+      "id": "DOCX-NRM-S06-D02",
+      "type": "unverifiable_requirement",
+      "type_ru": "Непроверяемое требование",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-03"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-03",
+      "cell": null,
+      "page": 2,
+      "quote": "Интерфейс должен отображать всю необходимую клиенту информацию в удобном виде.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Общая формулировка без измеримого результата: невозможно составить тест «прошёл / не прошёл».",
+      "fix": "Заменить перечнем конкретных ситуаций и ожидаемой реакции системы на каждую."
+    },
+    {
+      "id": "DOCX-NRM-S06-D03",
+      "type": "not_singular",
+      "type_ru": "Неединичное требование",
+      "criterion": "singular",
+      "criterion_ru": "Единичность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 e",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-08"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-08",
+      "cell": null,
+      "page": 3,
+      "quote": "Если совпадение между 0,70 и 0,85, заявка уходит на ручную проверку сотруднику комплаенса со сроком 1 рабочий час. Кроме того, после успешной идентификации заявитель заполняет анкету: адрес проживания, место работы, источник доходов и цель отношений с банком.",
+      "fragment": "Кроме того,",
+      "also": [],
+      "related": [],
+      "description": "В одном пункте объединены два независимых требования: их нельзя отдельно приоритизировать, трассировать и проверить.",
+      "fix": "Разделить пункт на два требования с собственными идентификаторами."
+    },
+    {
+      "id": "DOCX-NRM-S06-D04",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-04"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-04",
+      "cell": null,
+      "page": 2,
+      "quote": "Если заявитель младше 18 лет, регистрация прекращается.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «выводится «Открыть счёт онлайн можно с 18 лет»»."
+    }
+  ]
+}

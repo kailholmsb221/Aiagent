@@ -1,0 +1,113 @@
+{
+  "doc_id": "XLSX-NRM-S03",
+  "file": "xlsx/normal/XLSX-NRM-S03_cashback_categories.xlsx",
+  "format": "xlsx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 6,
+  "template": "register",
+  "feature_key": "cashback_categories",
+  "feature": "Выбор категорий кэшбэка на месяц",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "major": 4
+  },
+  "defects": [
+    {
+      "id": "XLSX-NRM-S03-D01",
+      "type": "api_wrong_http_method",
+      "type_ru": "Неверный HTTP-метод",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "лист «Данные и API», ячейка A10",
+      "cell": "A10",
+      "page": null,
+      "quote": "GET /loyalty/cashback/choice — Сохранение выбора категорий (параметры передаются в строке запроса)",
+      "fragment": "GET",
+      "also": [],
+      "related": [],
+      "description": "Операция «Сохранение выбора категорий» изменяет данные, но описана методом GET: нарушена семантика HTTP, параметры попадают в журналы и кэш прокси.",
+      "fix": "Использовать метод PUT и передавать параметры в теле запроса."
+    },
+    {
+      "id": "XLSX-NRM-S03-D02",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-10"
+      ],
+      "location": "лист «Требования», ячейка C11 (ФТ-10)",
+      "cell": "C11",
+      "page": null,
+      "quote": "При возврате покупки начисленный по ней кэшбэк списывается с бонусного счёта в месяце возврата.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «если бонусов недостаточно, баланс бонусного счёта становится отрицательным и погашается будущими начислениями»."
+    },
+    {
+      "id": "XLSX-NRM-S03-D03",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-07"
+      ],
+      "location": "лист «Требования», ячейка C8 (ФТ-07)",
+      "cell": "C8",
+      "page": null,
+      "quote": "Кэшбэк зачисляется на бонусный счёт в начале следующего месяца одной операцией с расшифровкой по категориям.",
+      "fragment": "в начале следующего месяца",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «в начале следующего месяца» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «до 10-го числа следующего месяца»."
+    },
+    {
+      "id": "XLSX-NRM-S03-D04",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-06"
+      ],
+      "location": "лист «Требования», ячейка C7 (ФТ-06)",
+      "cell": "C7",
+      "page": null,
+      "quote": "Суммарный повышенный кэшбэк за расчётный месяц не превышает установленного ограничения; сверх ограничения начисляется базовая ставка.",
+      "fragment": "установленного ограничения",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «установленного ограничения» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «20 000 бонусов»."
+    }
+  ]
+}

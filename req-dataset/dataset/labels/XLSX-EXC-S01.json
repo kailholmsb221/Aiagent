@@ -1,0 +1,20 @@
+{
+  "doc_id": "XLSX-EXC-S01",
+  "file": "xlsx/excellent/XLSX-EXC-S01_autopay_utilities.xlsx",
+  "format": "xlsx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 6,
+  "template": "register",
+  "feature_key": "autopay_utilities",
+  "feature": "Автоплатёж за коммунальные услуги",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

@@ -1,0 +1,20 @@
+{
+  "doc_id": "PDF-EXC-S08",
+  "file": "pdf/excellent/PDF-EXC-S08_statement_pdf.pdf",
+  "format": "pdf",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 5,
+  "template": "ieee",
+  "feature_key": "statement_pdf",
+  "feature": "Выписка по счёту в PDF",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 3
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

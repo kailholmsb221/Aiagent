@@ -1,0 +1,20 @@
+{
+  "doc_id": "PDF-EXC-S03",
+  "file": "pdf/excellent/PDF-EXC-S03_child_card.pdf",
+  "format": "pdf",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 4,
+  "template": "agile",
+  "feature_key": "child_card",
+  "feature": "Детская карта с родительским контролем",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 5,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

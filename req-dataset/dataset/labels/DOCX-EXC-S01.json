@@ -1,0 +1,20 @@
+{
+  "doc_id": "DOCX-EXC-S01",
+  "file": "docx/excellent/DOCX-EXC-S01_bank_certificates.docx",
+  "format": "docx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 5,
+  "template": "bank",
+  "feature_key": "bank_certificates",
+  "feature": "Заказ банковских справок онлайн",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 3
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

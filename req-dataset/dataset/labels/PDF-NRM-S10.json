@@ -1,0 +1,143 @@
+{
+  "doc_id": "PDF-NRM-S10",
+  "file": "pdf/normal/PDF-NRM-S10_subscriptions.pdf",
+  "format": "pdf",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 4,
+  "template": "agile",
+  "feature_key": "subscriptions",
+  "feature": "Управление подписками по карте",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 6,
+    "acceptance": 4
+  },
+  "defects_total": 5,
+  "severity_counts": {
+    "minor": 1,
+    "major": 3,
+    "critical": 1
+  },
+  "defects": [
+    {
+      "id": "PDF-NRM-S10-D01",
+      "type": "not_singular",
+      "type_ru": "Неединичное требование",
+      "criterion": "singular",
+      "criterion_ru": "Единичность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 e",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-01"
+      ],
+      "location": "раздел «Бизнес-правила», BR-01",
+      "cell": null,
+      "page": 1,
+      "quote": "Приложение определяет подписку, если по карте есть не менее 2 рекуррентных операций одного продавца за последние 3 месяца. Кроме того, список подписок показывает название и логотип продавца, сумму последнего списания, периодичность и дату следующего списания.",
+      "fragment": "Кроме того,",
+      "also": [],
+      "related": [],
+      "description": "В одном пункте объединены два независимых требования: их нельзя отдельно приоритизировать, трассировать и проверить.",
+      "fix": "Разделить пункт на два требования с собственными идентификаторами."
+    },
+    {
+      "id": "PDF-NRM-S10-D02",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-06"
+      ],
+      "location": "раздел «Бизнес-правила», BR-06",
+      "cell": null,
+      "page": 2,
+      "quote": "Если сумма списания выросла заметно по сравнению с предыдущей, клиент получает push «Подписка подорожала».",
+      "fragment": "заметно",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «заметно» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «более чем на 20%»."
+    },
+    {
+      "id": "PDF-NRM-S10-D03",
+      "type": "implementation_detail",
+      "type_ru": "Лишнее проектное решение",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-08"
+      ],
+      "location": "раздел «Бизнес-правила», BR-08",
+      "cell": null,
+      "page": 2,
+      "quote": "При перевыпуске карты список подписок и запреты переносятся на новую карту; если продавец не поддерживает обновление реквизитов, подписка помечается «Требует действий». Для хранения подписок использовать таблицу `CARD_SUBSCRIPTION` в Oracle 19c, изменение — через хранимую процедуру `PRC_CARD_SUBSCRIPTION_UPD`.",
+      "fragment": "Для хранения подписок использовать таблицу `CARD_SUBSCRIPTION` в Oracle 19c, изменение — через хранимую процедуру `PRC_CARD_SUBSCRIPTION_UPD`.",
+      "also": [],
+      "related": [],
+      "description": "В функциональное требование включено проектное решение (технология, таблица, компонент): это ограничивает реализацию без бизнес-обоснования.",
+      "fix": "Убрать решение о реализации из требования; при необходимости вынести в архитектурный документ."
+    },
+    {
+      "id": "PDF-NRM-S10-D04",
+      "type": "contradiction_value",
+      "type_ru": "Противоречие значений",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «PUT /cards/{cardId}/subscriptions/{subId}/block — Запрет или снятие запрета», таблица «Коды ошибок PUT /cards/{cardId}/subscriptions/{subId}/block», строка «504»",
+      "cell": null,
+      "page": 3,
+      "quote": "Нет подтверждения за 3 минуты",
+      "fragment": "3 минуты",
+      "also": [],
+      "related": [
+        {
+          "location": "раздел «Бизнес-правила», BR-02",
+          "requirement_id": "BR-02",
+          "quote": "Клиент отключает подписку кнопкой «Запретить списания»; запрет применяется в процессинге не позднее 1 минуты; если процессинг не подтвердил запрет, клиенту показывается ошибка и кнопка повтора.",
+          "page": 2
+        }
+      ],
+      "description": "Значение «3 минуты» противоречит значению «1 минуты» в другом месте документа: разработка и тестирование получат разные ожидания.",
+      "fix": "Привести к единому значению «1 минуты» во всех разделах."
+    },
+    {
+      "id": "PDF-NRM-S10-D05",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [],
+      "location": "раздел «Зачем»",
+      "cell": null,
+      "page": 1,
+      "quote": "Клиент видит все регулярные списания по карте (стриминг, облака, приложения) и отключает ненужные быстро.",
+      "fragment": "быстро",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «быстро» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «в одно нажатие»."
+    }
+  ]
+}

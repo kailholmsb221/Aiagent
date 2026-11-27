@@ -1,0 +1,20 @@
+{
+  "doc_id": "DOCX-EXC-S02",
+  "file": "docx/excellent/DOCX-EXC-S02_card_reissue.docx",
+  "format": "docx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 5,
+  "template": "bank",
+  "feature_key": "card_reissue",
+  "feature": "Перевыпуск карты с доставкой курьером",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 3
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

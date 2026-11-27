@@ -1,0 +1,163 @@
+{
+  "doc_id": "DOCX-NRM-L02",
+  "file": "docx/normal/DOCX-NRM-L02_cash_limits.docx",
+  "format": "docx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "large",
+  "pages": 10,
+  "template": "ieee",
+  "feature_key": "cash_limits",
+  "feature": "Настройка лимитов на снятие наличных",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 14,
+    "acceptance": 4
+  },
+  "defects_total": 6,
+  "severity_counts": {
+    "major": 4,
+    "minor": 2
+  },
+  "defects": [
+    {
+      "id": "DOCX-NRM-L02-D01",
+      "type": "contradiction_goal_nfr",
+      "type_ru": "Цель противоречит НФТ",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «1.1. Назначение»",
+      "cell": null,
+      "page": 1,
+      "quote": "Клиент сам задаёт лимиты на снятие наличных по карте и снижает потери при краже карты; изменение вступает в силу не позднее 1 минуты. Результат клиент видит мгновенно, без какого-либо ожидания.",
+      "fragment": "мгновенно, без какого-либо ожидания",
+      "also": [],
+      "related": [
+        {
+          "location": "раздел «3.4. Нефункциональные требования», NFR-01",
+          "requirement_id": "NFR-01",
+          "quote": "Применение лимита в процессинге выполняется для 99% изменений не дольше 1 минуты.",
+          "page": 3
+        }
+      ],
+      "description": "Цель обещает мгновенный результат, а нефункциональное требование допускает задержку до 1 минуты.",
+      "fix": "Убрать «мгновенно» из цели или указать в ней то же время, что в НФТ (1 минуты)."
+    },
+    {
+      "id": "DOCX-NRM-L02-D02",
+      "type": "missing_priority",
+      "type_ru": "Нет приоритетов",
+      "criterion": "ranked",
+      "criterion_ru": "Ранжирование",
+      "standard": "IEEE 830 §4.3.5",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "document",
+      "requirement_ids": [
+        "FR-01"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-01",
+      "cell": null,
+      "page": 3,
+      "quote": "Держатель карты задаёт суточный лимит снятия от 0 до 1 000 000 ₸ с шагом 1 000 ₸; по умолчанию 300 000 ₸.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "У требований не указан приоритет: при нехватке времени непонятно, что можно отложить.",
+      "fix": "Указать приоритет каждого требования (например, Must / Should / Could)."
+    },
+    {
+      "id": "DOCX-NRM-L02-D03",
+      "type": "contradiction_status_code",
+      "type_ru": "Противоречие в кодах ответа",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «PUT /cards/{cardId}/cash-limits — Изменение лимитов», таблица «Коды ошибок PUT /cards/{cardId}/cash-limits», строка «403»",
+      "cell": null,
+      "page": 5,
+      "quote": "Для ресурса другого клиента возвращается 404, как для несуществующего",
+      "fragment": "возвращается 404",
+      "also": [],
+      "related": [],
+      "description": "Строка про код 403 утверждает, что возвращается 404: неясно, какой код ждать клиентскому приложению и тестам.",
+      "fix": "Выбрать один код для доступа к чужому ресурсу и описать его в одной строке таблицы статусов."
+    },
+    {
+      "id": "DOCX-NRM-L02-D04",
+      "type": "implementation_detail",
+      "type_ru": "Лишнее проектное решение",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-10"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-10",
+      "cell": null,
+      "page": 3,
+      "quote": "Оператор контакт-центра видит текущие лимиты и историю изменений за 90 дней. Для хранения лимитов снятия использовать таблицу `CASH_LIMITS` в Oracle 19c, изменение — через хранимую процедуру `PRC_CASH_LIMITS_UPD`.",
+      "fragment": "Для хранения лимитов снятия использовать таблицу `CASH_LIMITS` в Oracle 19c, изменение — через хранимую процедуру `PRC_CASH_LIMITS_UPD`.",
+      "also": [],
+      "related": [],
+      "description": "В функциональное требование включено проектное решение (технология, таблица, компонент): это ограничивает реализацию без бизнес-обоснования.",
+      "fix": "Убрать решение о реализации из требования; при необходимости вынести в архитектурный документ."
+    },
+    {
+      "id": "DOCX-NRM-L02-D05",
+      "type": "api_type_mismatch",
+      "type_ru": "Несогласованный тип поля API",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «PUT /cards/{cardId}/cash-limits — Изменение лимитов», таблица «Ответ PUT /cards/{cardId}/cash-limits», строка «dayLimit»",
+      "cell": null,
+      "page": 4,
+      "quote": "dayLimit",
+      "fragment": "dayLimit",
+      "also": [],
+      "related": [],
+      "description": "Поле «dayLimit» в запросе имеет тип integer, а в ответе — string: клиентский код должен по-разному разбирать одно значение.",
+      "fix": "Использовать один тип для «dayLimit» в запросе и ответе (integer)."
+    },
+    {
+      "id": "DOCX-NRM-L02-D06",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-02"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-02",
+      "cell": null,
+      "page": 3,
+      "quote": "Держатель карты задаёт месячный лимит снятия в допустимых пределах; если месячный лимит меньше суточного, сохранение недоступно, выводится «Месячный лимит не может быть меньше суточного».",
+      "fragment": "в допустимых пределах",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «в допустимых пределах» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «от 0 до 5 000 000 ₸»."
+    }
+  ]
+}

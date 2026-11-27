@@ -1,0 +1,20 @@
+{
+  "doc_id": "XLSX-EXC-S06",
+  "file": "xlsx/excellent/XLSX-EXC-S06_p2p_phone.xlsx",
+  "format": "xlsx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 6,
+  "template": "register",
+  "feature_key": "p2p_phone",
+  "feature": "Перевод по номеру телефона",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 3,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

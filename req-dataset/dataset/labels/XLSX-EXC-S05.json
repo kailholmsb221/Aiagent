@@ -1,0 +1,20 @@
+{
+  "doc_id": "XLSX-EXC-S05",
+  "file": "xlsx/excellent/XLSX-EXC-S05_loan_early_repay.xlsx",
+  "format": "xlsx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 6,
+  "template": "register",
+  "feature_key": "loan_early_repay",
+  "feature": "Досрочное погашение кредита",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

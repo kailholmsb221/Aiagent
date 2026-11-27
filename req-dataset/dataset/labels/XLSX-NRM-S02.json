@@ -1,0 +1,100 @@
+{
+  "doc_id": "XLSX-NRM-S02",
+  "file": "xlsx/normal/XLSX-NRM-S02_card_block.xlsx",
+  "format": "xlsx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 6,
+  "template": "matrix",
+  "feature_key": "card_block",
+  "feature": "Временная блокировка карты в приложении",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 3,
+  "severity_counts": {
+    "critical": 1,
+    "minor": 2
+  },
+  "defects": [
+    {
+      "id": "XLSX-NRM-S02-D01",
+      "type": "contradiction_acceptance",
+      "type_ru": "Критерий приёмки противоречит требованию",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "set",
+      "requirement_ids": [
+        "AC-02"
+      ],
+      "location": "лист «Критерии приёмки», ячейка E3 (AC-02)",
+      "cell": "E3",
+      "page": null,
+      "quote": "Операция одобрена, клиенту приходит предупреждение",
+      "fragment": "Операция одобрена, клиенту приходит предупреждение",
+      "also": [],
+      "related": [
+        {
+          "location": "лист «Требования», ячейка C5 (REQ-04)",
+          "requirement_id": "REQ-04",
+          "quote": "В статусе «временная блокировка» процессинг отклоняет покупки, снятие наличных, переводы с карты и т. п. с кодом ответа 62 (Restricted card).",
+          "page": null
+        }
+      ],
+      "description": "Ожидаемый результат критерия приёмки противоречит функциональному требованию: тест будет проверять поведение, которое требование запрещает.",
+      "fix": "Исправить ожидаемый результат в соответствии с требованием (или требование — если верен критерий) и согласовать с владельцем продукта."
+    },
+    {
+      "id": "XLSX-NRM-S02-D02",
+      "type": "open_list",
+      "type_ru": "Открытое перечисление",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-04"
+      ],
+      "location": "лист «Требования», ячейка C5 (REQ-04)",
+      "cell": "C5",
+      "page": null,
+      "quote": "В статусе «временная блокировка» процессинг отклоняет покупки, снятие наличных, переводы с карты и т. п. с кодом ответа 62 (Restricted card).",
+      "fragment": "и т. п.",
+      "also": [],
+      "related": [],
+      "description": "Открытое перечисление «и т. п.»: неясно, какие ещё случаи входят в требование.",
+      "fix": "Перечислить все случаи исчерпывающе и убрать «и т. п.»."
+    },
+    {
+      "id": "XLSX-NRM-S02-D03",
+      "type": "missing_priority",
+      "type_ru": "Нет приоритетов",
+      "criterion": "ranked",
+      "criterion_ru": "Ранжирование",
+      "standard": "IEEE 830 §4.3.5",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "document",
+      "requirement_ids": [
+        "REQ-01"
+      ],
+      "location": "лист «Требования», ячейка C2 (REQ-01)",
+      "cell": "C2",
+      "page": null,
+      "quote": "Держатель карты видит в карточке карты переключатель «временная блокировка»; переключатель доступен для карт в статусе «Активна».",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "У требований не указан приоритет: при нехватке времени непонятно, что можно отложить.",
+      "fix": "Указать приоритет каждого требования (например, Must / Should / Could)."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "doc_id": "PDF-EXC-S02",
+  "file": "pdf/excellent/PDF-EXC-S02_card_block.pdf",
+  "format": "pdf",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 4,
+  "template": "agile",
+  "feature_key": "card_block",
+  "feature": "Временная блокировка карты в приложении",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

@@ -1,0 +1,20 @@
+{
+  "doc_id": "DOCX-EXC-L02",
+  "file": "docx/excellent/DOCX-EXC-L02_qr_payment.docx",
+  "format": "docx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "large",
+  "pages": 10,
+  "template": "agile",
+  "feature_key": "qr_payment",
+  "feature": "Оплата покупок по QR-коду",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 16,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

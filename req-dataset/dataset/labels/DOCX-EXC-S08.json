@@ -1,0 +1,20 @@
+{
+  "doc_id": "DOCX-EXC-S08",
+  "file": "docx/excellent/DOCX-EXC-S08_statement_pdf.docx",
+  "format": "docx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 4,
+  "template": "agile",
+  "feature_key": "statement_pdf",
+  "feature": "Выписка по счёту в PDF",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 3
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

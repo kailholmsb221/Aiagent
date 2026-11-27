@@ -1,0 +1,122 @@
+{
+  "doc_id": "XLSX-NRM-S08",
+  "file": "xlsx/normal/XLSX-NRM-S08_pin_change.xlsx",
+  "format": "xlsx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 6,
+  "template": "matrix",
+  "feature_key": "pin_change",
+  "feature": "Смена PIN-кода карты в приложении",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "minor": 2,
+    "major": 2
+  },
+  "defects": [
+    {
+      "id": "XLSX-NRM-S08-D01",
+      "type": "not_singular",
+      "type_ru": "Неединичное требование",
+      "criterion": "singular",
+      "criterion_ru": "Единичность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 e",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-05"
+      ],
+      "location": "лист «Требования», ячейка C6 (REQ-05)",
+      "cell": "C6",
+      "page": null,
+      "quote": "Запрещены простые комбинации: четыре одинаковые цифры, последовательности 1234 и 4321, год рождения клиента; при попытке выводится «Слишком простой PIN-код». Кроме того, PIN-код шифруется на устройстве в PIN-блок и передаётся в HSM; в открытом виде PIN-код не передаётся и не хранится.",
+      "fragment": "Кроме того,",
+      "also": [],
+      "related": [],
+      "description": "В одном пункте объединены два независимых требования: их нельзя отдельно приоритизировать, трассировать и проверить.",
+      "fix": "Разделить пункт на два требования с собственными идентификаторами."
+    },
+    {
+      "id": "XLSX-NRM-S08-D02",
+      "type": "implementation_detail",
+      "type_ru": "Лишнее проектное решение",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-06"
+      ],
+      "location": "лист «Требования», ячейка C7 (REQ-06)",
+      "cell": "C7",
+      "page": null,
+      "quote": "Новый PIN-код действует для операций в банкоматах и терминалах не позднее 5 секунд после подтверждения. Проверку выполнять в микросервисе на Spring Boot 3, вызов — через Feign-клиент с таймаутом 2000 мс.",
+      "fragment": "Проверку выполнять в микросервисе на Spring Boot 3, вызов — через Feign-клиент с таймаутом 2000 мс.",
+      "also": [],
+      "related": [],
+      "description": "В функциональное требование включено проектное решение (технология, таблица, компонент): это ограничивает реализацию без бизнес-обоснования.",
+      "fix": "Убрать решение о реализации из требования; при необходимости вынести в архитектурный документ."
+    },
+    {
+      "id": "XLSX-NRM-S08-D03",
+      "type": "inconsistent_terminology",
+      "type_ru": "Разнобой терминов",
+      "criterion": "conforming",
+      "criterion_ru": "Соответствие шаблону и терминологии",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 i",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-07",
+        "REQ-01"
+      ],
+      "location": "лист «Требования», ячейка C8 (REQ-07)",
+      "cell": "C8",
+      "page": null,
+      "quote": "Для карт, выпущенных менее 1 часа назад, смена пароля карты недоступна.",
+      "fragment": "пароля карты",
+      "also": [
+        {
+          "location": "лист «Требования», ячейка C2 (REQ-01)",
+          "quote": "Держатель карты меняет пароль карты в разделе «Карта → Безопасность → Сменить PIN» после входа в приложение."
+        }
+      ],
+      "related": [],
+      "description": "Одно понятие названо по-разному: «PIN-код» и «пароль карты». Читатель не понимает, одна это сущность или разные.",
+      "fix": "Использовать везде термин «PIN-код» и закрепить его в глоссарии."
+    },
+    {
+      "id": "XLSX-NRM-S08-D04",
+      "type": "unverifiable_requirement",
+      "type_ru": "Непроверяемое требование",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-03"
+      ],
+      "location": "лист «Требования», ячейка C4 (REQ-03)",
+      "cell": "C4",
+      "page": null,
+      "quote": "Интерфейс должен отображать всю необходимую клиенту информацию в удобном виде.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Общая формулировка без измеримого результата: невозможно составить тест «прошёл / не прошёл».",
+      "fix": "Заменить перечнем конкретных ситуаций и ожидаемой реакции системы на каждую."
+    }
+  ]
+}

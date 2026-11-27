@@ -1,0 +1,178 @@
+{
+  "doc_id": "PDF-NRM-L03",
+  "file": "pdf/normal/PDF-NRM-L03_loan_application.pdf",
+  "format": "pdf",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "large",
+  "pages": 10,
+  "template": "bank",
+  "feature_key": "loan_application",
+  "feature": "Онлайн-заявка на потребительский кредит",
+  "requirements": {
+    "functional": 11,
+    "nonfunctional": 16,
+    "acceptance": 4
+  },
+  "defects_total": 6,
+  "severity_counts": {
+    "minor": 3,
+    "major": 2,
+    "critical": 1
+  },
+  "defects": [
+    {
+      "id": "PDF-NRM-L03-D01",
+      "type": "inconsistent_terminology",
+      "type_ru": "Разнобой терминов",
+      "criterion": "conforming",
+      "criterion_ru": "Соответствие шаблону и терминологии",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 i",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-02",
+        "ФТ-05"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-02",
+      "cell": null,
+      "page": 2,
+      "quote": "Анкета на кредит доступна заёмщикам от 21 до 63 лет на дату окончания кредита; для остальных кнопка «Оформить» недоступна с пояснением.",
+      "fragment": "анкета на кредит",
+      "also": [
+        {
+          "location": "раздел «Функциональные требования», ФТ-05",
+          "quote": "Решение в отношении анкеты на кредит принимается автоматически не позднее 3 минут: одобрено, отказано или ручная проверка."
+        }
+      ],
+      "related": [],
+      "description": "Одно понятие названо по-разному: «заявка» и «анкета на кредит». Читатель не понимает, одна это сущность или разные.",
+      "fix": "Использовать везде термин «заявка» и закрепить его в глоссарии."
+    },
+    {
+      "id": "PDF-NRM-L03-D02",
+      "type": "api_wrong_http_method",
+      "type_ru": "Неверный HTTP-метод",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «Спецификация API»",
+      "cell": null,
+      "page": 7,
+      "quote": "GET /loans/applications — Подача заявки (параметры передаются в строке запроса)",
+      "fragment": "GET",
+      "also": [],
+      "related": [],
+      "description": "Операция «Подача заявки» изменяет данные, но описана методом GET: нарушена семантика HTTP, параметры попадают в журналы и кэш прокси.",
+      "fix": "Использовать метод POST и передавать параметры в теле запроса."
+    },
+    {
+      "id": "PDF-NRM-L03-D03",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-04"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-04",
+      "cell": null,
+      "page": 2,
+      "quote": "Банк получает кредитную историю из ПКБ и доходы за 6 месяцев из ГЦВП.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «если сервис недоступен, заявка сохраняется и обрабатывается повторно в течение 1 часа, заёмщик получает push»."
+    },
+    {
+      "id": "PDF-NRM-L03-D04",
+      "type": "contradiction_acceptance",
+      "type_ru": "Критерий приёмки противоречит требованию",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "set",
+      "requirement_ids": [
+        "КП-03"
+      ],
+      "location": "раздел «Требования к тестированию», таблица «Критерии приёмки», строка «КП-03»",
+      "cell": null,
+      "page": 8,
+      "quote": "Можно подписать договор",
+      "fragment": "Можно подписать договор",
+      "also": [],
+      "related": [
+        {
+          "location": "раздел «Функциональные требования», ФТ-08",
+          "requirement_id": "ФТ-08",
+          "quote": "Предложение действует 3 дня; после этого кредитная заявка закрывается.",
+          "page": 3
+        }
+      ],
+      "description": "Ожидаемый результат критерия приёмки противоречит функциональному требованию: тест будет проверять поведение, которое требование запрещает.",
+      "fix": "Исправить ожидаемый результат в соответствии с требованием (или требование — если верен критерий) и согласовать с владельцем продукта."
+    },
+    {
+      "id": "PDF-NRM-L03-D05",
+      "type": "inconsistent_terminology",
+      "type_ru": "Разнобой терминов",
+      "criterion": "conforming",
+      "criterion_ru": "Соответствие шаблону и терминологии",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 i",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-11",
+        "ФТ-08"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-11",
+      "cell": null,
+      "page": 3,
+      "quote": "Кредитный аналитик рассматривает кредитную заявку на ручной проверке в течение 4 рабочих часов.",
+      "fragment": "кредитную заявку",
+      "also": [
+        {
+          "location": "раздел «Функциональные требования», ФТ-08",
+          "quote": "Предложение действует 3 дня; после этого кредитная заявка закрывается."
+        }
+      ],
+      "related": [],
+      "description": "Одно понятие названо по-разному: «заявка» и «кредитная заявка». Читатель не понимает, одна это сущность или разные.",
+      "fix": "Использовать везде термин «заявка» и закрепить его в глоссарии."
+    },
+    {
+      "id": "PDF-NRM-L03-D06",
+      "type": "api_type_mismatch",
+      "type_ru": "Несогласованный тип поля API",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «GET /loans/applications — Подача заявки (параметры передаются в строке запроса)», таблица «Ответ GET /loans/applications», строка «amount»",
+      "cell": null,
+      "page": 4,
+      "quote": "amount",
+      "fragment": "amount",
+      "also": [],
+      "related": [],
+      "description": "Поле «amount» в запросе имеет тип integer, а в ответе — string: клиентский код должен по-разному разбирать одно значение.",
+      "fix": "Использовать один тип для «amount» в запросе и ответе (integer)."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "doc_id": "DOCX-NRM-S02",
+  "file": "docx/normal/DOCX-NRM-S02_fraud_confirm.docx",
+  "format": "docx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 5,
+  "template": "bank",
+  "feature_key": "fraud_confirm",
+  "feature": "Подтверждение подозрительной операции",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 3,
+  "severity_counts": {
+    "minor": 1,
+    "major": 2
+  },
+  "defects": [
+    {
+      "id": "DOCX-NRM-S02-D01",
+      "type": "not_singular",
+      "type_ru": "Неединичное требование",
+      "criterion": "singular",
+      "criterion_ru": "Единичность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 e",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-05"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-05",
+      "cell": null,
+      "page": 2,
+      "quote": "По «Это я» операция проводится, а получатель добавляется в доверенные для клиента на 30 дней. Кроме того, по «Это не я» операция отклоняется, карта блокируется временно, клиенту предлагается перевыпуск.",
+      "fragment": "Кроме того,",
+      "also": [],
+      "related": [],
+      "description": "В одном пункте объединены два независимых требования: их нельзя отдельно приоритизировать, трассировать и проверить.",
+      "fix": "Разделить пункт на два требования с собственными идентификаторами."
+    },
+    {
+      "id": "DOCX-NRM-S02-D02",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-07"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-07",
+      "cell": null,
+      "page": 2,
+      "quote": "Если у клиента нет приложения, решение запрашивается по SMS с кодом ответа: 1 — подтвердить, 2 — отклонить.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при другом ответе SMS отправляется повторно один раз, затем операция отклоняется»."
+    },
+    {
+      "id": "DOCX-NRM-S02-D03",
+      "type": "unverifiable_requirement",
+      "type_ru": "Непроверяемое требование",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-04"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-04",
+      "cell": null,
+      "page": 2,
+      "quote": "Решение должно учитывать требования регулятора и внутренние политики банка.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Общая формулировка без измеримого результата: невозможно составить тест «прошёл / не прошёл».",
+      "fix": "Заменить перечнем конкретных ситуаций и ожидаемой реакции системы на каждую."
+    }
+  ]
+}

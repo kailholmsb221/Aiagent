@@ -1,0 +1,167 @@
+{
+  "doc_id": "DOCX-NRM-L03",
+  "file": "docx/normal/DOCX-NRM-L03_cashback_categories.docx",
+  "format": "docx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "large",
+  "pages": 10,
+  "template": "agile",
+  "feature_key": "cashback_categories",
+  "feature": "Выбор категорий кэшбэка на месяц",
+  "requirements": {
+    "functional": 14,
+    "nonfunctional": 16,
+    "acceptance": 5
+  },
+  "defects_total": 6,
+  "severity_counts": {
+    "major": 5,
+    "minor": 1
+  },
+  "defects": [
+    {
+      "id": "DOCX-NRM-L03-D01",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-04"
+      ],
+      "location": "раздел «Бизнес-правила», BR-04",
+      "cell": null,
+      "page": 2,
+      "quote": "Принадлежность покупки к категории кэшбэка определяется по MCC операции по таблице соответствия, которую ведёт маркетолог.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «покупки с MCC, отсутствующим в таблице, получают базовую ставку»."
+    },
+    {
+      "id": "DOCX-NRM-L03-D02",
+      "type": "duplicate_requirement",
+      "type_ru": "Дублирование",
+      "criterion": "necessary",
+      "criterion_ru": "Необходимость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 a",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-14"
+      ],
+      "location": "раздел «Бизнес-правила», BR-14",
+      "cell": null,
+      "page": 2,
+      "quote": "Перечень содержит от 8 до 12 категорий; для каждой отображаются название, иконка, ставка и примеры магазинов.",
+      "fragment": null,
+      "also": [],
+      "related": [
+        {
+          "location": "раздел «Бизнес-правила», BR-02",
+          "requirement_id": "BR-02",
+          "quote": "Перечень содержит от 8 до 12 категорий; для каждой отображаются название, иконка, ставка и примеры магазинов.",
+          "page": 2
+        }
+      ],
+      "description": "Требование дословно повторяет другое требование документа: дубли расходятся при изменениях.",
+      "fix": "Удалить дубль и оставить одно требование."
+    },
+    {
+      "id": "DOCX-NRM-L03-D03",
+      "type": "api_wrong_http_method",
+      "type_ru": "Неверный HTTP-метод",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «Спецификация API»",
+      "cell": null,
+      "page": 4,
+      "quote": "GET /loyalty/cashback/choice — Сохранение выбора категорий (параметры передаются в строке запроса)",
+      "fragment": "GET",
+      "also": [],
+      "related": [],
+      "description": "Операция «Сохранение выбора категорий» изменяет данные, но описана методом GET: нарушена семантика HTTP, параметры попадают в журналы и кэш прокси.",
+      "fix": "Использовать метод PUT и передавать параметры в теле запроса."
+    },
+    {
+      "id": "DOCX-NRM-L03-D04",
+      "type": "implementation_detail",
+      "type_ru": "Лишнее проектное решение",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-13"
+      ],
+      "location": "раздел «Бизнес-правила», BR-13",
+      "cell": null,
+      "page": 2,
+      "quote": "Маркетолог публикует перечень категорий на следующий месяц не позднее 1-го числа в административной панели; опубликованный перечень не изменяется до конца окна выбора. Реализовать через Kafka-топик `cashback_categories.events` с 12 партициями и Redis-кэш с TTL 300 секунд.",
+      "fragment": "Реализовать через Kafka-топик `cashback_categories.events` с 12 партициями и Redis-кэш с TTL 300 секунд.",
+      "also": [],
+      "related": [],
+      "description": "В функциональное требование включено проектное решение (технология, таблица, компонент): это ограничивает реализацию без бизнес-обоснования.",
+      "fix": "Убрать решение о реализации из требования; при необходимости вынести в архитектурный документ."
+    },
+    {
+      "id": "DOCX-NRM-L03-D05",
+      "type": "unverifiable_requirement",
+      "type_ru": "Непроверяемое требование",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-05"
+      ],
+      "location": "раздел «Бизнес-правила», BR-05",
+      "cell": null,
+      "page": 2,
+      "quote": "При необходимости клиент может отменить операцию.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Общая формулировка без измеримого результата: невозможно составить тест «прошёл / не прошёл».",
+      "fix": "Заменить перечнем конкретных ситуаций и ожидаемой реакции системы на каждую."
+    },
+    {
+      "id": "DOCX-NRM-L03-D06",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-11"
+      ],
+      "location": "раздел «Бизнес-правила», BR-11",
+      "cell": null,
+      "page": 2,
+      "quote": "При возврате покупки начисленный по ней кэшбэк списывается с бонусного счёта в месяце возврата.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «если бонусов недостаточно, баланс бонусного счёта становится отрицательным и погашается будущими начислениями»."
+    }
+  ]
+}

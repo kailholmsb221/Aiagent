@@ -1,0 +1,139 @@
+{
+  "doc_id": "PDF-NRM-S09",
+  "file": "pdf/normal/PDF-NRM-S09_scheduled_transfers.pdf",
+  "format": "pdf",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 4,
+  "template": "agile",
+  "feature_key": "scheduled_transfers",
+  "feature": "Отложенные и регулярные переводы",
+  "requirements": {
+    "functional": 9,
+    "nonfunctional": 5,
+    "acceptance": 4
+  },
+  "defects_total": 5,
+  "severity_counts": {
+    "minor": 2,
+    "major": 3
+  },
+  "defects": [
+    {
+      "id": "PDF-NRM-S09-D01",
+      "type": "open_list",
+      "type_ru": "Открытое перечисление",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-02"
+      ],
+      "location": "раздел «Бизнес-правила», BR-02",
+      "cell": null,
+      "page": 2,
+      "quote": "Регулярный перевод имеет периодичность еженедельно, ежемесячно, ежеквартально и т. п. и дату окончания или количество повторов.",
+      "fragment": "и т. п.",
+      "also": [],
+      "related": [],
+      "description": "Открытое перечисление «и т. п.»: неясно, какие ещё случаи входят в требование.",
+      "fix": "Перечислить все случаи исчерпывающе и убрать «и т. п.»."
+    },
+    {
+      "id": "PDF-NRM-S09-D02",
+      "type": "not_singular",
+      "type_ru": "Неединичное требование",
+      "criterion": "singular",
+      "criterion_ru": "Единичность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 e",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-07"
+      ],
+      "location": "раздел «Бизнес-правила», BR-07",
+      "cell": null,
+      "page": 2,
+      "quote": "Клиент изменяет сумму, дату или отменяет отложенный перевод не позднее 23:59 дня, предшествующего исполнению. Кроме того, реквизиты получателя проверяются в момент исполнения; если получатель недоступен, перевод не выполняется, клиент получает push.",
+      "fragment": "Кроме того,",
+      "also": [],
+      "related": [],
+      "description": "В одном пункте объединены два независимых требования: их нельзя отдельно приоритизировать, трассировать и проверить.",
+      "fix": "Разделить пункт на два требования с собственными идентификаторами."
+    },
+    {
+      "id": "PDF-NRM-S09-D03",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-05"
+      ],
+      "location": "раздел «Бизнес-правила», BR-05",
+      "cell": null,
+      "page": 2,
+      "quote": "При недостатке средств банк повторяет попытку 2 раза с интервалом 4 часа.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «после неудачи клиент получает push с причиной, следующий повтор регулярного перевода не отменяется»."
+    },
+    {
+      "id": "PDF-NRM-S09-D04",
+      "type": "implementation_detail",
+      "type_ru": "Лишнее проектное решение",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-09"
+      ],
+      "location": "раздел «Бизнес-правила», BR-09",
+      "cell": null,
+      "page": 2,
+      "quote": "Исполненные переводы отображаются в истории операций с пометкой «По расписанию». Для хранения отложенных переводов использовать таблицу `SCHEDULED_TRANSFER` в Oracle 19c, изменение — через хранимую процедуру `PRC_SCHEDULED_TRANSFER_UPD`.",
+      "fragment": "Для хранения отложенных переводов использовать таблицу `SCHEDULED_TRANSFER` в Oracle 19c, изменение — через хранимую процедуру `PRC_SCHEDULED_TRANSFER_UPD`.",
+      "also": [],
+      "related": [],
+      "description": "В функциональное требование включено проектное решение (технология, таблица, компонент): это ограничивает реализацию без бизнес-обоснования.",
+      "fix": "Убрать решение о реализации из требования; при необходимости вынести в архитектурный документ."
+    },
+    {
+      "id": "PDF-NRM-S09-D05",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-03"
+      ],
+      "location": "раздел «Бизнес-правила», BR-03",
+      "cell": null,
+      "page": 2,
+      "quote": "У клиента может быть не более 20 активных отложенных переводов.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при превышении выводится сообщение»."
+    }
+  ]
+}

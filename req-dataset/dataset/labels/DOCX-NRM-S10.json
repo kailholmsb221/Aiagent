@@ -1,0 +1,123 @@
+{
+  "doc_id": "DOCX-NRM-S10",
+  "file": "docx/normal/DOCX-NRM-S10_swift_transfer.docx",
+  "format": "docx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 6,
+  "template": "ieee",
+  "feature_key": "swift_transfer",
+  "feature": "Международный перевод SWIFT",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "critical": 1,
+    "minor": 3
+  },
+  "defects": [
+    {
+      "id": "DOCX-NRM-S10-D01",
+      "type": "unverifiable_nfr",
+      "type_ru": "Непроверяемое НФТ",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "requirement",
+      "requirement_ids": [
+        "NFR-04"
+      ],
+      "location": "раздел «3.4. Нефункциональные требования», NFR-04",
+      "cell": null,
+      "page": 3,
+      "quote": "Система должна работать быстро и надёжно при любой нагрузке.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Нефункциональное требование сформулировано оценочными словами без метрики и способа измерения.",
+      "fix": "Задать метрику, порог и условия измерения, например: «Время ответа API на операции записи — не более 800 мс для 95% запросов при нагрузке 50 запросов в секунду.»"
+    },
+    {
+      "id": "DOCX-NRM-S10-D02",
+      "type": "open_list",
+      "type_ru": "Открытое перечисление",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-01"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-01",
+      "cell": null,
+      "page": 2,
+      "quote": "Отправитель выбирает счёт в USD или EUR и вводит данные бенефициара: ФИО латиницей, адрес, IBAN или номер счёта, BIC банка и т. п..",
+      "fragment": "и т. п.",
+      "also": [],
+      "related": [],
+      "description": "Открытое перечисление «и т. п.»: неясно, какие ещё случаи входят в требование.",
+      "fix": "Перечислить все случаи исчерпывающе и убрать «и т. п.»."
+    },
+    {
+      "id": "DOCX-NRM-S10-D03",
+      "type": "duplicate_requirement",
+      "type_ru": "Дублирование",
+      "criterion": "necessary",
+      "criterion_ru": "Необходимость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 a",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-10"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-10",
+      "cell": null,
+      "page": 3,
+      "quote": "Перевод больше 10 000 USD требует приложения документа-основания в PDF или JPG до 5 МБ; без документа кнопка «Отправить» недоступна.",
+      "fragment": null,
+      "also": [],
+      "related": [
+        {
+          "location": "раздел «3.2. Функциональные требования», FR-06",
+          "requirement_id": "FR-06",
+          "quote": "Перевод больше 10 000 USD требует приложения документа-основания в PDF или JPG до 5 МБ; без документа кнопка «Отправить» недоступна.",
+          "page": 3
+        }
+      ],
+      "description": "Требование дословно повторяет другое требование документа: дубли расходятся при изменениях.",
+      "fix": "Удалить дубль и оставить одно требование."
+    },
+    {
+      "id": "DOCX-NRM-S10-D04",
+      "type": "undefined_term",
+      "type_ru": "Неопределённое сокращение",
+      "criterion": "set_comprehensible",
+      "criterion_ru": "Понятность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 d",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "set",
+      "requirement_ids": [
+        "FR-01"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-01",
+      "cell": null,
+      "page": 2,
+      "quote": "Отправитель выбирает счёт в USD или EUR и вводит данные бенефициара: ФИО латиницей, адрес, IBAN или номер счёта, BIC банка и т. п..",
+      "fragment": "IBAN",
+      "also": [],
+      "related": [],
+      "description": "Сокращение «IBAN» используется без расшифровки: в глоссарии его нет.",
+      "fix": "Добавить «IBAN» в глоссарий с определением."
+    }
+  ]
+}

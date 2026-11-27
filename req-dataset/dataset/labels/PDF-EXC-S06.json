@@ -1,0 +1,20 @@
+{
+  "doc_id": "PDF-EXC-S06",
+  "file": "pdf/excellent/PDF-EXC-S06_sme_account.pdf",
+  "format": "pdf",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 5,
+  "template": "ieee",
+  "feature_key": "sme_account",
+  "feature": "Онлайн-открытие счёта для ИП",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 3
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

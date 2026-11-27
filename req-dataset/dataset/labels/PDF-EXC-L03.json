@@ -1,0 +1,20 @@
+{
+  "doc_id": "PDF-EXC-L03",
+  "file": "pdf/excellent/PDF-EXC-L03_loan_early_repay.pdf",
+  "format": "pdf",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "large",
+  "pages": 10,
+  "template": "ieee",
+  "feature_key": "loan_early_repay",
+  "feature": "Досрочное погашение кредита",
+  "requirements": {
+    "functional": 12,
+    "nonfunctional": 14,
+    "acceptance": 5
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

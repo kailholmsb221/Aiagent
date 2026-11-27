@@ -1,0 +1,106 @@
+{
+  "doc_id": "DOCX-NRM-S03",
+  "file": "docx/normal/DOCX-NRM-S03_loan_application.docx",
+  "format": "docx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 4,
+  "template": "agile",
+  "feature_key": "loan_application",
+  "feature": "Онлайн-заявка на потребительский кредит",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 3,
+  "severity_counts": {
+    "minor": 2,
+    "critical": 1
+  },
+  "defects": [
+    {
+      "id": "DOCX-NRM-S03-D01",
+      "type": "inconsistent_terminology",
+      "type_ru": "Разнобой терминов",
+      "criterion": "conforming",
+      "criterion_ru": "Соответствие шаблону и терминологии",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 i",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-02",
+        "BR-08"
+      ],
+      "location": "раздел «Бизнес-правила», BR-02",
+      "cell": null,
+      "page": 2,
+      "quote": "Кредитная заявка доступна заёмщикам от 21 до 63 лет на дату окончания кредита; для остальных кнопка «Оформить» недоступна с пояснением.",
+      "fragment": "кредитная заявка",
+      "also": [
+        {
+          "location": "раздел «Бизнес-правила», BR-08",
+          "quote": "Предложение действует 3 дня; после этого кредитная заявка закрывается."
+        }
+      ],
+      "related": [],
+      "description": "Одно понятие названо по-разному: «заявка» и «кредитная заявка». Читатель не понимает, одна это сущность или разные.",
+      "fix": "Использовать везде термин «заявка» и закрепить его в глоссарии."
+    },
+    {
+      "id": "DOCX-NRM-S03-D02",
+      "type": "unverifiable_nfr",
+      "type_ru": "Непроверяемое НФТ",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "requirement",
+      "requirement_ids": [
+        "NFR-04"
+      ],
+      "location": "раздел «Нефункциональные требования», NFR-04",
+      "cell": null,
+      "page": 3,
+      "quote": "Решение должно быть современным, масштабируемым и легко поддерживаемым.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Нефункциональное требование сформулировано оценочными словами без метрики и способа измерения.",
+      "fix": "Задать метрику, порог и условия измерения, например: «Время ответа API на операции записи — не более 800 мс для 95% запросов при нагрузке 50 запросов в секунду.»"
+    },
+    {
+      "id": "DOCX-NRM-S03-D03",
+      "type": "duplicate_requirement",
+      "type_ru": "Дублирование",
+      "criterion": "necessary",
+      "criterion_ru": "Необходимость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 a",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-10"
+      ],
+      "location": "раздел «Бизнес-правила», BR-10",
+      "cell": null,
+      "page": 2,
+      "quote": "При одобрении на меньшую сумму заёмщик видит одобренную сумму и может принять или отклонить предложение; при отклонении заявка закрывается, и новую можно подать сразу.",
+      "fragment": null,
+      "also": [],
+      "related": [
+        {
+          "location": "раздел «Бизнес-правила», BR-07",
+          "requirement_id": "BR-07",
+          "quote": "При одобрении на меньшую сумму заёмщик видит одобренную сумму и может принять или отклонить предложение; при отклонении заявка закрывается, и новую можно подать сразу.",
+          "page": 2
+        }
+      ],
+      "description": "Требование дословно повторяет другое требование документа: дубли расходятся при изменениях.",
+      "fix": "Удалить дубль и оставить одно требование."
+    }
+  ]
+}

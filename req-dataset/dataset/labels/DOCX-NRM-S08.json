@@ -1,0 +1,115 @@
+{
+  "doc_id": "DOCX-NRM-S08",
+  "file": "docx/normal/DOCX-NRM-S08_subscriptions.docx",
+  "format": "docx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 5,
+  "template": "ieee",
+  "feature_key": "subscriptions",
+  "feature": "Управление подписками по карте",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "minor": 1,
+    "critical": 1,
+    "major": 2
+  },
+  "defects": [
+    {
+      "id": "DOCX-NRM-S08-D01",
+      "type": "open_list",
+      "type_ru": "Открытое перечисление",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-02"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-02",
+      "cell": null,
+      "page": 2,
+      "quote": "Список подписок показывает название и логотип продавца, сумму последнего списания, периодичность, дату следующего списания и т. п..",
+      "fragment": "и т. п.",
+      "also": [],
+      "related": [],
+      "description": "Открытое перечисление «и т. п.»: неясно, какие ещё случаи входят в требование.",
+      "fix": "Перечислить все случаи исчерпывающе и убрать «и т. п.»."
+    },
+    {
+      "id": "DOCX-NRM-S08-D02",
+      "type": "unverifiable_nfr",
+      "type_ru": "Непроверяемое НФТ",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "requirement",
+      "requirement_ids": [
+        "NFR-01"
+      ],
+      "location": "раздел «3.4. Нефункциональные требования», NFR-01",
+      "cell": null,
+      "page": 3,
+      "quote": "Производительность должна быть достаточной для комфортной работы пользователей.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Нефункциональное требование сформулировано оценочными словами без метрики и способа измерения.",
+      "fix": "Задать метрику, порог и условия измерения, например: «Список подписок обновляется ежедневно до 06:00.»"
+    },
+    {
+      "id": "DOCX-NRM-S08-D03",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-03"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-03",
+      "cell": null,
+      "page": 2,
+      "quote": "Клиент отключает подписку кнопкой «Запретить списания»; запрет применяется в процессинге не позднее 1 минуты.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «если процессинг не подтвердил запрет, клиенту показывается ошибка и кнопка повтора»."
+    },
+    {
+      "id": "DOCX-NRM-S08-D04",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [],
+      "location": "раздел «1.1. Назначение»",
+      "cell": null,
+      "page": 1,
+      "quote": "Клиент видит все регулярные списания по карте (стриминг, облака, приложения) и отключает ненужные быстро.",
+      "fragment": "быстро",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «быстро» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «в одно нажатие»."
+    }
+  ]
+}

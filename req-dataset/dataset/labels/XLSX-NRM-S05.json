@@ -1,0 +1,117 @@
+{
+  "doc_id": "XLSX-NRM-S05",
+  "file": "xlsx/normal/XLSX-NRM-S05_p2p_phone.xlsx",
+  "format": "xlsx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 6,
+  "template": "matrix",
+  "feature_key": "p2p_phone",
+  "feature": "Перевод по номеру телефона",
+  "requirements": {
+    "functional": 11,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "major": 2,
+    "critical": 1,
+    "minor": 1
+  },
+  "defects": [
+    {
+      "id": "XLSX-NRM-S05-D01",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-03"
+      ],
+      "location": "лист «Требования», ячейка C4 (REQ-03)",
+      "cell": "C4",
+      "page": null,
+      "quote": "Сумма перевода — целое число тенге от 100 ₸ до 1 000 000 ₸ включительно.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при сумме вне диапазона кнопка «Перевести» недоступна, а под полем выводится допустимый диапазон»."
+    },
+    {
+      "id": "XLSX-NRM-S05-D02",
+      "type": "unverifiable_nfr",
+      "type_ru": "Непроверяемое НФТ",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "requirement",
+      "requirement_ids": [
+        "NFR-01"
+      ],
+      "location": "лист «Требования», ячейка C13 (NFR-01)",
+      "cell": "C13",
+      "page": null,
+      "quote": "Интерфейс должен быть удобным и интуитивно понятным для всех клиентов.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Нефункциональное требование сформулировано оценочными словами без метрики и способа измерения.",
+      "fix": "Задать метрику, порог и условия измерения, например: «Перевод передаётся в СБП не позднее 5 секунд после подтверждения кодом.»"
+    },
+    {
+      "id": "XLSX-NRM-S05-D03",
+      "type": "missing_priority",
+      "type_ru": "Нет приоритетов",
+      "criterion": "ranked",
+      "criterion_ru": "Ранжирование",
+      "standard": "IEEE 830 §4.3.5",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "document",
+      "requirement_ids": [
+        "REQ-01"
+      ],
+      "location": "лист «Требования», ячейка C2 (REQ-01)",
+      "cell": "C2",
+      "page": null,
+      "quote": "Отправитель вводит номер телефона получателя в формате +7XXXXXXXXXX или выбирает контакт из телефонной книги устройства; при вводе номера в другом формате поле подсвечивается красным, а под ним выводится текст «Введите номер в формате +7XXXXXXXXXX».",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "У требований не указан приоритет: при нехватке времени непонятно, что можно отложить.",
+      "fix": "Указать приоритет каждого требования (например, Must / Should / Could)."
+    },
+    {
+      "id": "XLSX-NRM-S05-D04",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-04"
+      ],
+      "location": "лист «Требования», ячейка C5 (REQ-04)",
+      "cell": "C5",
+      "page": null,
+      "quote": "Сумма всех переводов отправителя по номеру телефона за календарные сутки по времени Астаны не превышает 3 000 000 ₸.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при превышении выводится сообщение «Превышен суточный лимит переводов, доступно: N ₸», где N — остаток лимита»."
+    }
+  ]
+}

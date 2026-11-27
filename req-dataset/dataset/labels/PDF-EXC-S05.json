@@ -1,0 +1,20 @@
+{
+  "doc_id": "PDF-EXC-S05",
+  "file": "pdf/excellent/PDF-EXC-S05_pin_change.pdf",
+  "format": "pdf",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 5,
+  "template": "ieee",
+  "feature_key": "pin_change",
+  "feature": "Смена PIN-кода карты в приложении",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

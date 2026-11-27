@@ -1,0 +1,20 @@
+{
+  "doc_id": "PDF-EXC-L04",
+  "file": "pdf/excellent/PDF-EXC-L04_virtual_card.pdf",
+  "format": "pdf",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "large",
+  "pages": 10,
+  "template": "agile",
+  "feature_key": "virtual_card",
+  "feature": "Выпуск виртуальной карты",
+  "requirements": {
+    "functional": 12,
+    "nonfunctional": 16,
+    "acceptance": 5
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

@@ -1,0 +1,20 @@
+{
+  "doc_id": "PDF-EXC-S01",
+  "file": "pdf/excellent/PDF-EXC-S01_autopay_utilities.pdf",
+  "format": "pdf",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 5,
+  "template": "ieee",
+  "feature_key": "autopay_utilities",
+  "feature": "Автоплатёж за коммунальные услуги",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

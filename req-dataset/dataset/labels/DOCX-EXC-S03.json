@@ -1,0 +1,20 @@
+{
+  "doc_id": "DOCX-EXC-S03",
+  "file": "docx/excellent/DOCX-EXC-S03_chargeback.docx",
+  "format": "docx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 6,
+  "template": "ieee",
+  "feature_key": "chargeback",
+  "feature": "Оспаривание операции по карте",
+  "requirements": {
+    "functional": 9,
+    "nonfunctional": 4,
+    "acceptance": 3
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

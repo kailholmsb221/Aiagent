@@ -1,0 +1,168 @@
+{
+  "doc_id": "DOCX-NRM-L01",
+  "file": "docx/normal/DOCX-NRM-L01_card_reissue.docx",
+  "format": "docx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "large",
+  "pages": 10,
+  "template": "ieee",
+  "feature_key": "card_reissue",
+  "feature": "Перевыпуск карты с доставкой курьером",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 16,
+    "acceptance": 4
+  },
+  "defects_total": 6,
+  "severity_counts": {
+    "major": 4,
+    "minor": 1,
+    "critical": 1
+  },
+  "defects": [
+    {
+      "id": "DOCX-NRM-L01-D01",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-04"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-04",
+      "cell": null,
+      "page": 3,
+      "quote": "Держатель указывает адрес доставки и слот длительностью 2 часа в интервале 09:00–21:00.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «адрес вне городов присутствия не принимается, выводится список городов»."
+    },
+    {
+      "id": "DOCX-NRM-L01-D02",
+      "type": "missing_priority",
+      "type_ru": "Нет приоритетов",
+      "criterion": "ranked",
+      "criterion_ru": "Ранжирование",
+      "standard": "IEEE 830 §4.3.5",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "document",
+      "requirement_ids": [
+        "FR-01"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-01",
+      "cell": null,
+      "page": 3,
+      "quote": "Держатель выбирает причину перевыпуска: утеря, кража, повреждение, окончание срока, смена имени.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "У требований не указан приоритет: при нехватке времени непонятно, что можно отложить.",
+      "fix": "Указать приоритет каждого требования (например, Must / Should / Could)."
+    },
+    {
+      "id": "DOCX-NRM-L01-D03",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-09"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-09",
+      "cell": null,
+      "page": 3,
+      "quote": "Новая карта активируется в приложении сканированием QR-кода из конверта.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «неактивированная карта отклоняет операции»."
+    },
+    {
+      "id": "DOCX-NRM-L01-D04",
+      "type": "contradiction_acceptance",
+      "type_ru": "Критерий приёмки противоречит требованию",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "set",
+      "requirement_ids": [
+        "AC-02"
+      ],
+      "location": "раздел «3.7. Критерии приёмки», таблица «Критерии приёмки», строка «AC-02»",
+      "cell": null,
+      "page": 5,
+      "quote": "Стоимость 1 500 ₸",
+      "fragment": "Стоимость 1 500 ₸",
+      "also": [],
+      "related": [
+        {
+          "location": "раздел «3.2. Функциональные требования», FR-03",
+          "requirement_id": "FR-03",
+          "quote": "Перевыпуск по причинам «утеря» и «повреждение» стоит 1 500 ₸; по остальным причинам бесплатно.",
+          "page": 3
+        }
+      ],
+      "description": "Ожидаемый результат критерия приёмки противоречит функциональному требованию: тест будет проверять поведение, которое требование запрещает.",
+      "fix": "Исправить ожидаемый результат в соответствии с требованием (или требование — если верен критерий) и согласовать с владельцем продукта."
+    },
+    {
+      "id": "DOCX-NRM-L01-D05",
+      "type": "implementation_detail",
+      "type_ru": "Лишнее проектное решение",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "FR-06"
+      ],
+      "location": "раздел «3.2. Функциональные требования», FR-06",
+      "cell": null,
+      "page": 3,
+      "quote": "Курьер передаёт карту только держателю после проверки удостоверения личности; при отсутствии удостоверения карта возвращается в банк, держатель получает push. Для хранения заказов на перевыпуск использовать таблицу `CARD_REISSUE` в Oracle 19c, изменение — через хранимую процедуру `PRC_CARD_REISSUE_UPD`.",
+      "fragment": "Для хранения заказов на перевыпуск использовать таблицу `CARD_REISSUE` в Oracle 19c, изменение — через хранимую процедуру `PRC_CARD_REISSUE_UPD`.",
+      "also": [],
+      "related": [],
+      "description": "В функциональное требование включено проектное решение (технология, таблица, компонент): это ограничивает реализацию без бизнес-обоснования.",
+      "fix": "Убрать решение о реализации из требования; при необходимости вынести в архитектурный документ."
+    },
+    {
+      "id": "DOCX-NRM-L01-D06",
+      "type": "missing_api_method",
+      "type_ru": "Нет метода API",
+      "criterion": "set_complete",
+      "criterion_ru": "Полнота набора",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 a",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «2.1. Перспектива продукта», пункт 1",
+      "cell": null,
+      "page": 2,
+      "quote": "Мобильное приложение получает текущие данные и сохраняет изменения заказов на перевыпуск через API, описанный в разделе спецификации API.",
+      "fragment": "получает текущие данные",
+      "also": [],
+      "related": [],
+      "description": "Раздел интеграции ссылается на получение данных через API, но спецификация описывает только изменяющий метод; метода чтения нет.",
+      "fix": "Описать метод чтения (GET /cards/reissue/{orderId}) с параметрами, ответом и кодами ошибок."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "doc_id": "DOCX-EXC-S09",
+  "file": "docx/excellent/DOCX-EXC-S09_subscriptions.docx",
+  "format": "docx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 5,
+  "template": "bank",
+  "feature_key": "subscriptions",
+  "feature": "Управление подписками по карте",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

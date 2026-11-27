@@ -1,0 +1,98 @@
+{
+  "doc_id": "XLSX-NRM-S01",
+  "file": "xlsx/normal/XLSX-NRM-S01_autopay_utilities.xlsx",
+  "format": "xlsx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 6,
+  "template": "matrix",
+  "feature_key": "autopay_utilities",
+  "feature": "Автоплатёж за коммунальные услуги",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 3,
+  "severity_counts": {
+    "major": 2,
+    "critical": 1
+  },
+  "defects": [
+    {
+      "id": "XLSX-NRM-S01-D01",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-03"
+      ],
+      "location": "лист «Требования», ячейка C4 (REQ-03)",
+      "cell": "C4",
+      "page": null,
+      "quote": "Клиент задаёт предельную сумму в разумных пределах.",
+      "fragment": "в разумных пределах",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «в разумных пределах» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «от 1 000 ₸ до 500 000 ₸, по умолчанию 50 000 ₸»."
+    },
+    {
+      "id": "XLSX-NRM-S01-D02",
+      "type": "unit_mismatch",
+      "type_ru": "Смешение единиц",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "лист «Данные и API», ячейка E8",
+      "cell": "E8",
+      "page": null,
+      "quote": "Предельная сумма, тиынах",
+      "fragment": "тиынах",
+      "also": [],
+      "related": [],
+      "description": "В модели данных сумма хранится в тиынах, а в требованиях и API — в тенге; не задано правило пересчёта и округления.",
+      "fix": "Указать одну единицу (тенге с двумя знаками после запятой) или явно описать пересчёт."
+    },
+    {
+      "id": "XLSX-NRM-S01-D03",
+      "type": "contradiction_value",
+      "type_ru": "Противоречие значений",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "critical",
+      "severity_ru": "критично",
+      "scope": "set",
+      "requirement_ids": [
+        "AC-04"
+      ],
+      "location": "лист «Критерии приёмки», ячейка E5 (AC-04)",
+      "cell": "E5",
+      "page": null,
+      "quote": "Выполнено 4 повторные попытки, клиент получил уведомление с причиной",
+      "fragment": "4",
+      "also": [],
+      "related": [
+        {
+          "location": "лист «Требования», ячейка C8 (REQ-07)",
+          "requirement_id": "REQ-07",
+          "quote": "При недостатке средств банк повторяет попытку 2 раза с интервалом 3 часа; после последней неудачной попытки клиент получает уведомление с причиной.",
+          "page": null
+        }
+      ],
+      "description": "Значение «4» противоречит значению «2» в другом месте документа: разработка и тестирование получат разные ожидания.",
+      "fix": "Привести к единому значению «2» во всех разделах."
+    }
+  ]
+}

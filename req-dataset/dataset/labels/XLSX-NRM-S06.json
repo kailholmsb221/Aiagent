@@ -1,0 +1,127 @@
+{
+  "doc_id": "XLSX-NRM-S06",
+  "file": "xlsx/normal/XLSX-NRM-S06_payment_templates.xlsx",
+  "format": "xlsx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 6,
+  "template": "matrix",
+  "feature_key": "payment_templates",
+  "feature": "Шаблоны платежей и переводов",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 3
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "major": 2,
+    "minor": 2
+  },
+  "defects": [
+    {
+      "id": "XLSX-NRM-S06-D01",
+      "type": "unverifiable_requirement",
+      "type_ru": "Непроверяемое требование",
+      "criterion": "verifiable",
+      "criterion_ru": "Проверяемость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 g; IEEE 830 §4.3.6",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-07"
+      ],
+      "location": "лист «Требования», ячейка C8 (REQ-07)",
+      "cell": "C8",
+      "page": null,
+      "quote": "При необходимости клиент может отменить операцию.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Общая формулировка без измеримого результата: невозможно составить тест «прошёл / не прошёл».",
+      "fix": "Заменить перечнем конкретных ситуаций и ожидаемой реакции системы на каждую."
+    },
+    {
+      "id": "XLSX-NRM-S06-D02",
+      "type": "api_wrong_http_method",
+      "type_ru": "Неверный HTTP-метод",
+      "criterion": "appropriate",
+      "criterion_ru": "Уместный уровень (без проектных решений)",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 b",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "лист «Данные и API», ячейка A12",
+      "cell": "A12",
+      "page": null,
+      "quote": "GET /templates — Создание шаблона (параметры передаются в строке запроса)",
+      "fragment": "GET",
+      "also": [],
+      "related": [],
+      "description": "Операция «Создание шаблона» изменяет данные, но описана методом GET: нарушена семантика HTTP, параметры попадают в журналы и кэш прокси.",
+      "fix": "Использовать метод POST и передавать параметры в теле запроса."
+    },
+    {
+      "id": "XLSX-NRM-S06-D03",
+      "type": "duplicate_requirement",
+      "type_ru": "Дублирование",
+      "criterion": "necessary",
+      "criterion_ru": "Необходимость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 a",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-10"
+      ],
+      "location": "лист «Требования», ячейка C11 (REQ-10)",
+      "cell": "C11",
+      "page": null,
+      "quote": "Платёж из шаблона открывает экран подтверждения с заполненными полями; клиент может изменить сумму и счёт списания.",
+      "fragment": null,
+      "also": [],
+      "related": [
+        {
+          "location": "лист «Требования», ячейка C6 (REQ-05)",
+          "requirement_id": "REQ-05",
+          "quote": "Платёж из шаблона открывает экран подтверждения с заполненными полями; клиент может изменить сумму и счёт списания.",
+          "page": null
+        }
+      ],
+      "description": "Требование дословно повторяет другое требование документа: дубли расходятся при изменениях.",
+      "fix": "Удалить дубль и оставить одно требование."
+    },
+    {
+      "id": "XLSX-NRM-S06-D04",
+      "type": "inconsistent_terminology",
+      "type_ru": "Разнобой терминов",
+      "criterion": "conforming",
+      "criterion_ru": "Соответствие шаблону и терминологии",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 i",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-01",
+        "REQ-02"
+      ],
+      "location": "лист «Требования», ячейка C2 (REQ-01)",
+      "cell": "C2",
+      "page": null,
+      "quote": "Клиент создаёт сохранённый платёж из успешной операции в истории или из экрана платежа кнопкой «Сохранить как шаблон».",
+      "fragment": "сохранённый платёж",
+      "also": [
+        {
+          "location": "лист «Требования», ячейка C3 (REQ-02)",
+          "quote": "Сохранённый платёж хранит тип платежа, реквизиты получателя, сумму и назначение; сумму можно не сохранять."
+        }
+      ],
+      "related": [],
+      "description": "Одно понятие названо по-разному: «шаблон» и «сохранённый платёж». Читатель не понимает, одна это сущность или разные.",
+      "fix": "Использовать везде термин «шаблон» и закрепить его в глоссарии."
+    }
+  ]
+}

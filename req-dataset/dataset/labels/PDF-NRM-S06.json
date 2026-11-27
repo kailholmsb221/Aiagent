@@ -1,0 +1,91 @@
+{
+  "doc_id": "PDF-NRM-S06",
+  "file": "pdf/normal/PDF-NRM-S06_fx_exchange.pdf",
+  "format": "pdf",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 4,
+  "template": "bank",
+  "feature_key": "fx_exchange",
+  "feature": "Обмен валют в приложении",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 3,
+  "severity_counts": {
+    "minor": 2,
+    "major": 1
+  },
+  "defects": [
+    {
+      "id": "PDF-NRM-S06-D01",
+      "type": "missing_priority",
+      "type_ru": "Нет приоритетов",
+      "criterion": "ranked",
+      "criterion_ru": "Ранжирование",
+      "standard": "IEEE 830 §4.3.5",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "document",
+      "requirement_ids": [
+        "ФТ-01"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-01",
+      "cell": null,
+      "page": 2,
+      "quote": "Клиент выбирает счёт списания и зачисления в разных валютах: KZT, USD, EUR, RUB и т. п..",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "У требований не указан приоритет: при нехватке времени непонятно, что можно отложить.",
+      "fix": "Указать приоритет каждого требования (например, Must / Should / Could)."
+    },
+    {
+      "id": "PDF-NRM-S06-D02",
+      "type": "unit_mismatch",
+      "type_ru": "Смешение единиц",
+      "criterion": "set_consistent",
+      "criterion_ru": "Непротиворечивость",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.6 b; IEEE 830 §4.3.4",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "set",
+      "requirement_ids": [],
+      "location": "раздел «Требования к данным», таблица «Модель данных: операций обмена», строка «amount_kzt»",
+      "cell": null,
+      "page": 2,
+      "quote": "Эквивалент в тиынах",
+      "fragment": "тиынах",
+      "also": [],
+      "related": [],
+      "description": "В модели данных сумма хранится в тиынах, а в требованиях и API — в тенге; не задано правило пересчёта и округления.",
+      "fix": "Указать одну единицу (тенге с двумя знаками после запятой) или явно описать пересчёт."
+    },
+    {
+      "id": "PDF-NRM-S06-D03",
+      "type": "open_list",
+      "type_ru": "Открытое перечисление",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "ФТ-01"
+      ],
+      "location": "раздел «Функциональные требования», ФТ-01",
+      "cell": null,
+      "page": 2,
+      "quote": "Клиент выбирает счёт списания и зачисления в разных валютах: KZT, USD, EUR, RUB и т. п..",
+      "fragment": "и т. п.",
+      "also": [],
+      "related": [],
+      "description": "Открытое перечисление «и т. п.»: неясно, какие ещё случаи входят в требование.",
+      "fix": "Перечислить все случаи исчерпывающе и убрать «и т. п.»."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "doc_id": "DOCX-EXC-L03",
+  "file": "docx/excellent/DOCX-EXC-L03_savings_goals.docx",
+  "format": "docx",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "large",
+  "pages": 10,
+  "template": "ieee",
+  "feature_key": "savings_goals",
+  "feature": "Цели накоплений",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 14,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

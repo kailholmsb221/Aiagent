@@ -1,0 +1,20 @@
+{
+  "doc_id": "PDF-EXC-S10",
+  "file": "pdf/excellent/PDF-EXC-S10_virtual_card.pdf",
+  "format": "pdf",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "size": "small",
+  "pages": 4,
+  "template": "bank",
+  "feature_key": "virtual_card",
+  "feature": "Выпуск виртуальной карты",
+  "requirements": {
+    "functional": 10,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}

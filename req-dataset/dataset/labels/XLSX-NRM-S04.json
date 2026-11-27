@@ -1,0 +1,120 @@
+{
+  "doc_id": "XLSX-NRM-S04",
+  "file": "xlsx/normal/XLSX-NRM-S04_fx_exchange.xlsx",
+  "format": "xlsx",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 6,
+  "template": "matrix",
+  "feature_key": "fx_exchange",
+  "feature": "Обмен валют в приложении",
+  "requirements": {
+    "functional": 8,
+    "nonfunctional": 4,
+    "acceptance": 4
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "minor": 2,
+    "major": 2
+  },
+  "defects": [
+    {
+      "id": "XLSX-NRM-S04-D01",
+      "type": "inconsistent_terminology",
+      "type_ru": "Разнобой терминов",
+      "criterion": "conforming",
+      "criterion_ru": "Соответствие шаблону и терминологии",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 i",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-05",
+        "REQ-02"
+      ],
+      "location": "лист «Требования», ячейка C6 (REQ-05)",
+      "cell": "C6",
+      "page": null,
+      "quote": "При нажатии «Обменять» курс конвертации фиксируется на 30 секунд; по истечении времени показывается новый курс и клиент подтверждает снова.",
+      "fragment": "курс конвертации",
+      "also": [
+        {
+          "location": "лист «Требования», ячейка C3 (REQ-02)",
+          "quote": "Приложение показывает курс конвертации покупки и продажи и время его обновления; курс конвертации обновляется не реже 1 раза в 10 секунд."
+        }
+      ],
+      "related": [],
+      "description": "Одно понятие названо по-разному: «курс обмена» и «курс конвертации». Читатель не понимает, одна это сущность или разные.",
+      "fix": "Использовать везде термин «курс обмена» и закрепить его в глоссарии."
+    },
+    {
+      "id": "XLSX-NRM-S04-D02",
+      "type": "missing_priority",
+      "type_ru": "Нет приоритетов",
+      "criterion": "ranked",
+      "criterion_ru": "Ранжирование",
+      "standard": "IEEE 830 §4.3.5",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "document",
+      "requirement_ids": [
+        "REQ-01"
+      ],
+      "location": "лист «Требования», ячейка C2 (REQ-01)",
+      "cell": "C2",
+      "page": null,
+      "quote": "Клиент выбирает счёт списания и зачисления в разных валютах: KZT, USD, EUR и RUB.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "У требований не указан приоритет: при нехватке времени непонятно, что можно отложить.",
+      "fix": "Указать приоритет каждого требования (например, Must / Should / Could)."
+    },
+    {
+      "id": "XLSX-NRM-S04-D03",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [],
+      "location": "лист «Титул», ячейка B17",
+      "cell": "B17",
+      "page": null,
+      "quote": "Клиент обменивает тенге на доллары, евро и рубли между своими счетами по курсу, который не меняется какое-то время.",
+      "fragment": "какое-то время",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «какое-то время» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «в течение 30 секунд после показа»."
+    },
+    {
+      "id": "XLSX-NRM-S04-D04",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "REQ-04"
+      ],
+      "location": "лист «Требования», ячейка C5 (REQ-04)",
+      "cell": "C5",
+      "page": null,
+      "quote": "Сумма операции — в разумных пределах; при выходе за границы кнопка «Обменять» недоступна.",
+      "fragment": "в разумных пределах",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «в разумных пределах» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «от 1 000 ₸ до 10 000 000 ₸ в эквиваленте»."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "doc_id": "PDF-NRM-S03",
+  "file": "pdf/normal/PDF-NRM-S03_deposit_open.pdf",
+  "format": "pdf",
+  "quality": "normal",
+  "quality_ru": "нормальный",
+  "size": "small",
+  "pages": 4,
+  "template": "agile",
+  "feature_key": "deposit_open",
+  "feature": "Открытие онлайн-депозита",
+  "requirements": {
+    "functional": 12,
+    "nonfunctional": 5,
+    "acceptance": 5
+  },
+  "defects_total": 4,
+  "severity_counts": {
+    "major": 3,
+    "minor": 1
+  },
+  "defects": [
+    {
+      "id": "PDF-NRM-S03-D01",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-10"
+      ],
+      "location": "раздел «Бизнес-правила», BR-10",
+      "cell": null,
+      "page": 2,
+      "quote": "По окончании срока депозит пролонгируется на тот же срок по ставке на дату пролонгации, если вкладчик не отказался от пролонгации за заранее.",
+      "fragment": "заранее",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «заранее» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «1 день до окончания»."
+    },
+    {
+      "id": "PDF-NRM-S03-D02",
+      "type": "missing_error_handling",
+      "type_ru": "Нет обработки ошибки",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-02"
+      ],
+      "location": "раздел «Бизнес-правила», BR-02",
+      "cell": null,
+      "page": 2,
+      "quote": "Сумма первоначального взноса — от 10 000 ₸ до 20 000 000 ₸.",
+      "fragment": null,
+      "also": [],
+      "related": [],
+      "description": "Не описано поведение системы при ошибке или нарушении условия: разработчик и тестировщик будут додумывать его сами.",
+      "fix": "Добавить обработку ошибки: «при сумме вне диапазона кнопка «Открыть» недоступна и под полем выводится допустимый диапазон»."
+    },
+    {
+      "id": "PDF-NRM-S03-D03",
+      "type": "vague_wording",
+      "type_ru": "Размытая формулировка",
+      "criterion": "unambiguous",
+      "criterion_ru": "Однозначность",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 c; IEEE 830 §4.3.2",
+      "severity": "major",
+      "severity_ru": "существенно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-06"
+      ],
+      "location": "раздел «Бизнес-правила», BR-06",
+      "cell": null,
+      "page": 2,
+      "quote": "Депозит открывается быстро; вкладчик видит номер договора и дату окончания.",
+      "fragment": "быстро",
+      "also": [],
+      "related": [],
+      "description": "Неизмеримая формулировка «быстро» вместо конкретного значения: требование допускает разные толкования и не проверяется тестом.",
+      "fix": "Указать конкретное значение: «не позднее 30 секунд после подтверждения»."
+    },
+    {
+      "id": "PDF-NRM-S03-D04",
+      "type": "open_list",
+      "type_ru": "Открытое перечисление",
+      "criterion": "complete",
+      "criterion_ru": "Полнота",
+      "standard": "ISO/IEC/IEEE 29148 §5.2.5 d; IEEE 830 §4.3.3",
+      "severity": "minor",
+      "severity_ru": "незначительно",
+      "scope": "requirement",
+      "requirement_ids": [
+        "BR-01"
+      ],
+      "location": "раздел «Бизнес-правила», BR-01",
+      "cell": null,
+      "page": 2,
+      "quote": "Вкладчик выбирает срок депозита из значений 3, 6, 12, 24 месяца и т. п. и видит ставку и ГЭСВ для каждого срока.",
+      "fragment": "и т. п.",
+      "also": [],
+      "related": [],
+      "description": "Открытое перечисление «и т. п.»: неясно, какие ещё случаи входят в требование.",
+      "fix": "Перечислить все случаи исчерпывающе и убрать «и т. п.»."
+    }
+  ]
+}
