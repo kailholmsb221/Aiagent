@@ -1,0 +1,189 @@
+{
+  "doc_id": "SET-BAD-01",
+  "format": "set",
+  "quality": "bad",
+  "quality_ru": "плохой",
+  "files": [
+    "tz.docx",
+    "budget.xlsx",
+    "slides.pdf"
+  ],
+  "feature": "Кэшбэк-копилка",
+  "defects_total": 10,
+  "severity_counts": {
+    "critical": 5,
+    "major": 4,
+    "minor": 1
+  },
+  "defects": [
+    {
+      "id": "SET-BAD-01-D01",
+      "type": "contradiction_value",
+      "criterion": "set_consistent",
+      "severity": "critical",
+      "scope": "set",
+      "quote": "Итого | 46800000",
+      "fragment": "46800000",
+      "related": [
+        {
+          "quote": "Общий бюджет проекта — 48 500 000 ₸."
+        },
+        {
+          "quote": "Бюджет проекта — 48,5 млн ₸"
+        }
+      ],
+      "description": "Итог бюджета в Excel (46 800 000 ₸) расходится с Word и презентацией (48 500 000 ₸).",
+      "fix": "Привести итог в трёх файлах к одному значению."
+    },
+    {
+      "id": "SET-BAD-01-D02",
+      "type": "contradiction_value",
+      "criterion": "set_consistent",
+      "severity": "critical",
+      "scope": "set",
+      "quote": "Маркетинг | 4300000",
+      "fragment": "4300000",
+      "related": [
+        {
+          "quote": "маркетинг — 6 500 000 ₸"
+        }
+      ],
+      "description": "Статья «Маркетинг»: в Excel 4 300 000 ₸, в Word 6 500 000 ₸. Кроме того, сумма статей Excel (46 300 000 ₸) не равна его же итогу (46 800 000 ₸).",
+      "fix": "Исправить статью и пересчитать итог формулой."
+    },
+    {
+      "id": "SET-BAD-01-D03",
+      "type": "contradiction_value",
+      "criterion": "set_consistent",
+      "severity": "critical",
+      "scope": "set",
+      "quote": "Запуск для всех клиентов — апрель 2027 года",
+      "fragment": "апрель 2027",
+      "related": [
+        {
+          "quote": "Запуск для всех клиентов — 1 марта 2027 года."
+        },
+        {
+          "quote": "Запуск для всех клиентов | 2027-03-01 | 2027-03-01"
+        }
+      ],
+      "description": "Дата запуска: в презентации апрель 2027, в Word и в графике Excel — 1 марта 2027.",
+      "fix": "Исправить дату запуска в презентации."
+    },
+    {
+      "id": "SET-BAD-01-D04",
+      "type": "contradiction_value",
+      "criterion": "set_consistent",
+      "severity": "critical",
+      "scope": "set",
+      "quote": "Лимит кэшбэка в копилку — до 20 000 ₸ в месяц",
+      "fragment": "20 000",
+      "related": [
+        {
+          "quote": "ФТ-03. Лимит кэшбэка, зачисляемого в копилку, — 15 000 ₸ в календарный месяц"
+        }
+      ],
+      "description": "Лимит кэшбэка: в презентации до 20 000 ₸, в требовании ФТ-03 — 15 000 ₸.",
+      "fix": "Привести презентацию в соответствие с ФТ-03 или изменить требование."
+    },
+    {
+      "id": "SET-BAD-01-D05",
+      "type": "contradiction_acceptance",
+      "criterion": "set_consistent",
+      "severity": "critical",
+      "scope": "set",
+      "quote": "В копилку зачислено 1 000 ₸",
+      "fragment": "1 000",
+      "related": [
+        {
+          "quote": "ФТ-03. Лимит кэшбэка, зачисляемого в копилку, — 15 000 ₸ в календарный месяц; сумма сверх лимита не начисляется."
+        }
+      ],
+      "description": "Критерий КП-01 ждёт зачисления 1 000 ₸ при начисленных 14 500 ₸, хотя по ФТ-03 можно зачислить только 500 ₸.",
+      "fix": "Исправить ожидаемый результат КП-01 на 500 ₸."
+    },
+    {
+      "id": "SET-BAD-01-D06",
+      "type": "contradiction_value",
+      "criterion": "set_consistent",
+      "severity": "major",
+      "scope": "set",
+      "quote": "Итого | 8",
+      "fragment": "8",
+      "related": [
+        {
+          "quote": "Команда проекта — 7 человек."
+        }
+      ],
+      "description": "Состав команды: в Excel 8 человек (3 backend-разработчика), в Word и презентации — 7.",
+      "fix": "Согласовать состав команды, пересчитать бюджет при необходимости."
+    },
+    {
+      "id": "SET-BAD-01-D07",
+      "type": "contradiction_value",
+      "criterion": "set_consistent",
+      "severity": "major",
+      "scope": "set",
+      "quote": "Аналитика | 2026-08-01 | 2026-09-30",
+      "fragment": "2026-08-01",
+      "related": [
+        {
+          "quote": "Срок проекта — 6 месяцев: с 1 сентября 2026 года по 28 февраля 2027 года."
+        }
+      ],
+      "description": "По графику Excel проект начинается 1 августа и длится 7 месяцев, в Word и презентации — 6 месяцев с 1 сентября.",
+      "fix": "Согласовать дату начала и срок проекта."
+    },
+    {
+      "id": "SET-BAD-01-D08",
+      "type": "vague_wording",
+      "criterion": "unambiguous",
+      "severity": "major",
+      "scope": "requirement",
+      "quote": "ФТ-02. Кэшбэк по покупкам зачисляется в копилку быстро.",
+      "fragment": "быстро",
+      "related": [
+        {
+          "quote": "Кэшбэк зачисляется на бонусный счёт на следующий рабочий день"
+        }
+      ],
+      "description": "Срок зачисления задан словом «быстро»: требование нельзя проверить.",
+      "fix": "Указать срок: не позднее 1 рабочего дня после проведения покупки."
+    },
+    {
+      "id": "SET-BAD-01-D09",
+      "type": "contradiction_value",
+      "criterion": "set_consistent",
+      "severity": "major",
+      "scope": "set",
+      "quote": "На разработку уходит 80% бюджета",
+      "fragment": "80%",
+      "related": [
+        {
+          "quote": "разработка — 31 000 000 ₸"
+        },
+        {
+          "quote": "Разработка | 31000000"
+        }
+      ],
+      "description": "Доля разработки: в презентации 80%, по цифрам Word и Excel — около 64–66%.",
+      "fix": "Исправить долю в презентации."
+    },
+    {
+      "id": "SET-BAD-01-D10",
+      "type": "inconsistent_terminology",
+      "criterion": "conforming",
+      "severity": "minor",
+      "scope": "requirement",
+      "quote": "Кэшбэк зачисляется на бонусный счёт",
+      "fragment": "бонусный счёт",
+      "related": [
+        {
+          "quote": "Кэшбэк по покупкам зачисляется в копилку"
+        }
+      ],
+      "description": "Одно понятие названо «копилка» в Word и «бонусный счёт» в презентации.",
+      "fix": "Использовать один термин во всех документах."
+    }
+  ]
+}

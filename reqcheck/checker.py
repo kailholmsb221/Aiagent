@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from . import prompts
 from .criteria import SEVERITY_RANK, SET_KEYS, norm_criterion, norm_severity
-from .document import Anchor, Document
+from .document import Anchor, Document, normalize
 from .llm import BaseLLM, LLMError, LLMFatal, log
 from .segmenter import Requirement
 
@@ -108,7 +108,7 @@ def rule_defects(doc: Document, findings: list[dict], reqs: list[Requirement]) -
         for i, n in enumerate(f["lines"]):
             text = f["quote"] if i == 0 else doc.lines[n - 1].text.strip()
             text = text.replace("**", "").replace("`", "").strip(" |*")
-            anchors.append(Anchor(_clean(text, 320), n, n, doc.where(n, n), True))
+            anchors.append(Anchor(_clean(text, 320), n, n, doc.where(n, n, normalize(text)), True))
         req_ids = reqs_for_lines(reqs, anchors[:1])
         scope = "requirement" if req_ids and f["criterion"] not in SET_KEYS else "set"
         out.append(Defect("", f["severity"], f["criterion"], anchors, f["problem"], f["fix"], f.get("question", ""),

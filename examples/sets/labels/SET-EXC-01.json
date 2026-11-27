@@ -1,0 +1,15 @@
+{
+  "doc_id": "SET-EXC-01",
+  "format": "set",
+  "quality": "excellent",
+  "quality_ru": "крутой",
+  "files": [
+    "tz.docx",
+    "budget.xlsx",
+    "slides.pdf"
+  ],
+  "feature": "Кэшбэк-копилка",
+  "defects_total": 0,
+  "severity_counts": {},
+  "defects": []
+}
