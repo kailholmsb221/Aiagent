@@ -145,11 +145,10 @@ def test_critical_rejection_requires_verified_evidence_and_independent_confirmat
 
     class Critic(FakeLLM):
         def _critic(self, user, task):
+            if task == "CRITIC_VERIFY":
+                return {"reviews": [{"did": "D-001", "verdict": "confirm", "evidence_quote": ""}]}
             return {"reviews": [{"did": "D-001", "verdict": "reject",
                                  "evidence_quote": anchor.quote if evidence_is_real else FAKE_QUOTE}]}
-
-        def _critic_verify(self, user, task):
-            return {"reviews": [{"did": "D-001", "verdict": "confirm", "evidence_quote": ""}]}
 
     run_critic(doc, [defect], Critic(settings), Stats(), 120_000)
     assert defect.critic == "confirm" and defect.severity == "critical"
