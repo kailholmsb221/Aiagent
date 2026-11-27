@@ -133,7 +133,8 @@ def test_critic_final_severity_is_respected_even_with_confirm_label(settings):
     assert defect.severity == "major" and defect.critic == "downgrade"
 
 
-def test_critic_cannot_reject_a_defect_without_verified_evidence(settings):
+@pytest.mark.parametrize("evidence_is_real", [False, True])
+def test_critical_rejection_requires_verified_evidence_and_independent_confirmation(settings, evidence_is_real):
     from reqcheck.checker import Defect, Stats
     from reqcheck.document import Document
     from reqcheck.team import run_critic
@@ -144,7 +145,11 @@ def test_critic_cannot_reject_a_defect_without_verified_evidence(settings):
 
     class Critic(FakeLLM):
         def _critic(self, user, task):
-            return {"reviews": [{"did": "D-001", "verdict": "reject", "evidence_quote": FAKE_QUOTE}]}
+            return {"reviews": [{"did": "D-001", "verdict": "reject",
+                                 "evidence_quote": anchor.quote if evidence_is_real else FAKE_QUOTE}]}
+
+        def _critic_verify(self, user, task):
+            return {"reviews": [{"did": "D-001", "verdict": "confirm", "evidence_quote": ""}]}
 
     run_critic(doc, [defect], Critic(settings), Stats(), 120_000)
     assert defect.critic == "confirm" and defect.severity == "critical"

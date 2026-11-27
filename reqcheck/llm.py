@@ -242,7 +242,7 @@ class BaseLLM:
             task = re.search(r"(?:^|\n)TASK=(\w+)", user)
             task = task.group(1) if task else ""
             key = {"SEGMENT": "requirements", "INDIVIDUAL": "findings", "SET": "findings",
-                   "CRITIC": "reviews", "QUESTIONS": "questions", "CASES": "cases",
+                   "CRITIC": "reviews", "CRITIC_VERIFY": "reviews", "QUESTIONS": "questions", "CASES": "cases",
                    "CLARIFY": "revisions"}.get(task, "items")
             if task.startswith("EXPERT_"):
                 key = "checks" if any(isinstance(x, dict) and "defect" in x for x in data) else "findings"

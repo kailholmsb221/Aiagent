@@ -164,7 +164,25 @@ def run_critic(doc: Document, defects: list[Defect], llm: BaseLLM, stats: Stats,
             stats.failed_steps.append(f"Критик не отработал, замечания оставлены без перепроверки: {e}")
             log(f"  ! критик: {e}")
             return
-        for r in as_list(data.get("reviews")):
+        reviews = [r for r in as_list(data.get("reviews")) if isinstance(r, dict)]
+        disputed = [by_id[str(r.get("did") or "").strip()] for r in reviews
+                    if str(r.get("did") or "").strip() in by_id
+                    and by_id[str(r.get("did") or "").strip()].severity == "critical"
+                    and str(r.get("verdict") or "").strip().lower() == "reject"]
+        verified_rejections = set()
+        if disputed:
+            try:
+                second = llm.ask_json("critic_verify", prompts.SYSTEM, prompts.CRITIC_VERIFY % {
+                    "defects": _defect_lines(disputed), "doc": _doc_context(doc, doc_limit)})
+                verified_rejections = {str(r.get("did") or "").strip()
+                                       for r in as_list(second.get("reviews")) if isinstance(r, dict)
+                                       and str(r.get("verdict") or "").strip().lower() == "reject"
+                                       and doc.locate(str(r.get("evidence_quote") or "")) is not None}
+            except LLMFatal:
+                raise
+            except LLMError as e:
+                stats.failed_steps.append(f"Повторная проверка отклонений не выполнена; критичные замечания сохранены: {e}")
+        for r in reviews:
             if not isinstance(r, dict):
                 continue
             d = by_id.get(str(r.get("did") or "").strip())
@@ -172,6 +190,10 @@ def run_critic(doc: Document, defects: list[Defect], llm: BaseLLM, stats: Stats,
                 continue
             verdict = str(r.get("verdict") or "").strip().lower()
             if verdict not in ("confirm", "reject", "downgrade", "upgrade"):
+                continue
+            if verdict == "reject" and d.severity == "critical" and d.did not in verified_rejections:
+                d.critic = "confirm"
+                d.critic_reason = "Отклонение критичного замечания не подтверждено независимой перепроверкой."
                 continue
             if verdict == "reject" and doc.locate(str(r.get("evidence_quote") or "")) is None:
                 # Критик тоже обязан опираться на документ. Общего утверждения

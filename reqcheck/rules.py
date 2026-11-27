@@ -21,6 +21,9 @@ def classify_finding(criterion: str, severity: str, quote: str, problem: str) ->
     if re.search(r"\bGET\b", quote, re.I) and re.search(r"\bGET\b", problem, re.I) \
             and re.search(r"сохран|запис|модификац|изменени[ея] (?:данных|состояния|настро)|удалени", problem, re.I):
         return "appropriate", "major" if severity == "critical" else severity
+    if re.search(r"url|swagger|адрес|ссылк", problem, re.I) \
+            and re.search(r"отсутств|не (?:указ|задан|заполн)|пропущ|заглуш", problem, re.I):
+        return "complete_set", "major" if severity == "critical" else severity
     return criterion, severity
 
 _L = r"(?<![а-яёa-z])"  # слева не буква: «недостаточно» не должно ловиться как «достаточно»
