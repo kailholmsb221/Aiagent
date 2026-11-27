@@ -130,7 +130,8 @@ class FakeLLM(BaseLLM):
         reviews = [{"did": d, "verdict": "confirm", "severity": s, "reason": "подтверждается текстом"} for d, s in ids]
         majors = [r for r in reviews if r["severity"] == "major"]
         if majors:
-            majors[-1].update(verdict="reject", reason="в документе это уже определено")
+            majors[-1].update(verdict="reject", reason="в документе это уже определено",
+                              evidence_quote="По умолчанию уведомление выключено")
         return {"reviews": reviews}
 
     def _questions(self, user, task):

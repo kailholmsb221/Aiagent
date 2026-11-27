@@ -173,6 +173,12 @@ def run_critic(doc: Document, defects: list[Defect], llm: BaseLLM, stats: Stats,
             verdict = str(r.get("verdict") or "").strip().lower()
             if verdict not in ("confirm", "reject", "downgrade", "upgrade"):
                 continue
+            if verdict == "reject" and doc.locate(str(r.get("evidence_quote") or "")) is None:
+                # Критик тоже обязан опираться на документ. Общего утверждения
+                # «это уже определено» недостаточно, чтобы удалить находку.
+                d.critic = "confirm"
+                d.critic_reason = "Отклонение не принято: критик не привёл проверяемую цитату из документа."
+                continue
             d.critic = verdict
             d.critic_reason = _clean(r.get("reason"), 300)
             if verdict in ("confirm", "downgrade", "upgrade"):

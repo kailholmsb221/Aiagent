@@ -133,6 +133,23 @@ def test_critic_final_severity_is_respected_even_with_confirm_label(settings):
     assert defect.severity == "major" and defect.critic == "downgrade"
 
 
+def test_critic_cannot_reject_a_defect_without_verified_evidence(settings):
+    from reqcheck.checker import Defect, Stats
+    from reqcheck.document import Document
+    from reqcheck.team import run_critic
+
+    doc = Document.load([DOC])
+    anchor = doc.locate("Месяц определяется по дате совершения покупки в Алматы")
+    defect = Defect("D-001", "critical", "correct", [anchor], "Противоречие в правиле расчёта месяца.", "")
+
+    class Critic(FakeLLM):
+        def _critic(self, user, task):
+            return {"reviews": [{"did": "D-001", "verdict": "reject", "evidence_quote": FAKE_QUOTE}]}
+
+    run_critic(doc, [defect], Critic(settings), Stats(), 120_000)
+    assert defect.critic == "confirm" and defect.severity == "critical"
+
+
 def test_rules_find_placeholder_and_get_for_write(tmp_path, settings):
     res, _ = _run(tmp_path, settings)
     by_source = {s for d in res.defects for s in d.sources}
