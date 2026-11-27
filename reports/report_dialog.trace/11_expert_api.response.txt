@@ -1,0 +1,64 @@
+{
+  "checks": [
+    {
+      "check": 1,
+      "quote": "REST type | GET",
+      "related_quote": "Description | Сохранение порога. Функциональные требования: чтение порога",
+      "result": "Использование метода GET для изменения состояния системы (сохранение порога) нарушает принципы REST и идемпотентность.",
+      "defect": true,
+      "criterion": "appropriate",
+      "severity": "major",
+      "problem": "Метод GET используется для операции сохранения данных, что противоречит семантике HTTP-методов.",
+      "fix": "Изменить метод на POST или PUT для операции сохранения.",
+      "question": ""
+    },
+    {
+      "check": 2,
+      "quote": "{\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}",
+      "related_quote": "200. Ответ в случае успешного выполнения метода.",
+      "result": "Возврат ошибки с кодом 200 OK вводит в заблуждение клиентов API и нарушает стандарты обработки ошибок.",
+      "defect": true,
+      "criterion": "consistent",
+      "severity": "major",
+      "problem": "При ошибке валидации возвращается статус 200, хотя логика требует 400 Bad Request.",
+      "fix": "Использовать код 400 для ошибок валидации данных.",
+      "question": ""
+    },
+    {
+      "check": 3,
+      "quote": "amount | integer | 32 bit",
+      "related_quote": "amount | string | При успехе | Порог в тенге",
+      "result": "Тип поля amount различается в запросе (integer) и ответе (string).",
+      "defect": true,
+      "criterion": "consistent",
+      "severity": "minor",
+      "problem": "Разные типы данных для одного и того же поля в запросе и ответе усложняют сериализацию.",
+      "fix": "Привести типы к единому значению (рекомендуется integer).",
+      "question": ""
+    },
+    {
+      "check": 4,
+      "quote": "enabled | integer | 1 знак",
+      "related_quote": "enabled | string | «0» или «1»",
+      "result": "Тип поля enabled различается в запросе (integer) и ответе (string).",
+      "defect": true,
+      "criterion": "consistent",
+      "severity": "minor",
+      "problem": "Разные типы данных для поля enabled в запросе и ответе.",
+      "fix": "Привести типы к единому значению (рекомендуется integer).",
+      "question": ""
+    },
+    {
+      "check": 5,
+      "quote": "Swagger | —",
+      "related_quote": "",
+      "result": "Поле Swagger не заполнено, что затрудняет интеграцию.",
+      "defect": true,
+      "criterion": "complete",
+      "severity": "minor",
+      "problem": "Отсутствует ссылка на Swagger-спецификацию.",
+      "fix": "Заполнить поле ссылкой на актуальную спецификацию.",
+      "question": ""
+    }
+  ]
+}
