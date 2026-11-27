@@ -337,12 +337,13 @@ class GeminiLLM(BaseLLM):
         if self._auto:
             self._ranked = self._list_models()
             self.model = self._ranked[0] if self._ranked else "gemini-flash-latest"
-            self.cache_tag = "auto"
+        self.cache_tag = f"{'auto' if self._auto else self.model}|thinking={settings.thinking_level or 'default'}"
 
     @property
     def label(self) -> str:
         note = f" (не ответили: {', '.join(self._down)})" if self._down else ""
-        return f"{self.provider}: {self.model}{note}"
+        thinking = f", рассуждение: {self.s.thinking_level}" if self.s.thinking_level else ""
+        return f"{self.provider}: {self.model}{thinking}{note}"
 
     def _headers(self) -> dict:
         return {"x-goog-api-key": self.s.api_key}
@@ -424,6 +425,9 @@ class GeminiLLM(BaseLLM):
         for _ in range(len(self._ranked) + 4):
             model = self.model
             cfg: dict[str, Any] = {"temperature": 0}
+            version = re.match(r"gemini-(\d+)", model)
+            if self.s.thinking_level and version and int(version.group(1)) >= 3:
+                cfg["thinkingConfig"] = {"thinkingLevel": self.s.thinking_level.upper()}
             if self._json_mode:
                 cfg["responseMimeType"] = "application/json"
             payload = {

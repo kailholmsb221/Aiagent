@@ -56,6 +56,7 @@ class Settings:
     cache_dir: Path = ROOT / ".reqcheck_cache"
     local_engine: str = ""
     max_doc_chars: int = 120_000
+    thinking_level: str = "medium"  # Gemini 3+: Lite по умолчанию почти не рассуждает
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -77,6 +78,8 @@ class Settings:
             s.api_key = env.get("GEMINI_API_KEY", "").strip()
             s.model = env.get("GEMINI_MODEL", "").strip() or "auto"
             s.base_url = env.get("GEMINI_BASE_URL", "").strip()
+            level = env.get("GEMINI_THINKING_LEVEL", "medium").strip().lower()
+            s.thinking_level = level if level in ("minimal", "low", "medium", "high", "") else "medium"
         elif provider == "openai":
             s.api_key = env.get("OPENAI_API_KEY", "").strip()
             s.model = env.get("OPENAI_MODEL", "").strip() or "gpt-4o-mini"

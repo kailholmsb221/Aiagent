@@ -224,6 +224,25 @@ def test_cache_key_survives_model_switch(base, tmp_path):
     assert second.requests == 0 and second.cache_hits == 2
 
 
+def test_gemini_sends_thinking_level_and_keeps_its_cache_separate(base, tmp_path):
+    s = Settings(provider="gemini", model="gemini-3.5-flash-lite", api_key="good", base_url=base,
+                 cache=True, cache_dir=tmp_path, thinking_level="medium")
+    medium = GeminiLLM(s)
+    medium.ask_json("a", "s", "u")
+    assert Stub.log[-1][2]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "MEDIUM"}
+    s.thinking_level = "high"
+    high = GeminiLLM(s)
+    high.ask_json("b", "s", "u")
+    assert high.requests == 1 and high.cache_hits == 0
+    assert "high" in high.label
+
+
+def test_gemini_older_models_do_not_receive_unsupported_thinking_level(base):
+    llm = GeminiLLM(Settings(provider="gemini", model="gemini-2.5-flash", api_key="good", base_url=base))
+    llm.ask_json("a", "s", "u")
+    assert "thinkingConfig" not in Stub.log[-1][2]["generationConfig"]
+
+
 def test_gemini_bad_or_missing_key_is_fatal(base):
     with pytest.raises(LLMFatal):
         GeminiLLM(Settings(provider="gemini", model="auto", api_key="", base_url=base))
