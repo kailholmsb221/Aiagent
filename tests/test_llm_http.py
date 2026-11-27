@@ -102,6 +102,18 @@ def test_parse_json_variants():
         parse_json("нет тут json")
 
 
+@pytest.mark.parametrize("task,key", [("SEGMENT", "requirements"), ("INDIVIDUAL", "findings"),
+                                     ("SET", "findings"), ("EXPERT_API", "checks"),
+                                     ("CRITIC", "reviews"), ("QUESTIONS", "questions"), ("CASES", "cases")])
+def test_bare_json_arrays_are_not_silently_lost(task, key):
+    class ArrayLLM(OpenAILLM):
+        def _send(self, system, user):
+            return '[{"defect":true,"quote":"source"}]'
+
+    llm = ArrayLLM(Settings(provider="openai", model="stub", base_url="http://localhost"))
+    assert llm.ask_json("step", "system", f"TASK={task}\nrequest")[key] == [{"defect": True, "quote": "source"}]
+
+
 def test_parse_json_keeps_valid_items_when_one_item_is_broken():
     # модель вставила в цитату блок кода с неэкранированными кавычками: ответ целиком — невалидный JSON
     broken = ('{"findings":[{"quote":"a","problem":"p1"},'

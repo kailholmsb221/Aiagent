@@ -237,7 +237,16 @@ class BaseLLM:
             except ValueError as second:
                 raise LLMError(f"модель не вернула JSON ({name}): {second}") from None
         if isinstance(data, list):
-            data = {"items": data}
+            # Некоторые модели возвращают массив записей без внешнего объекта.
+            # Универсальный ключ items терял все findings/reviews у проверяющих.
+            task = re.search(r"(?:^|\n)TASK=(\w+)", user)
+            task = task.group(1) if task else ""
+            key = {"SEGMENT": "requirements", "INDIVIDUAL": "findings", "SET": "findings",
+                   "CRITIC": "reviews", "QUESTIONS": "questions", "CASES": "cases",
+                   "CLARIFY": "revisions"}.get(task, "items")
+            if task.startswith("EXPERT_"):
+                key = "checks" if any(isinstance(x, dict) and "defect" in x for x in data) else "findings"
+            data = {key: data}
         if not isinstance(data, dict):
             raise LLMError(f"модель вернула не объект ({name})")
         return data
