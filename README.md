@@ -256,6 +256,43 @@ python -m pytest -q
 
 ---
 
+## Формат `report.json`
+
+Тот же отчёт в виде данных — для фронтенда, бота и любых интеграций. Markdown строится из этой же структуры.
+
+```jsonc
+{
+  "passport": {"Документ": "requirements.md", "Модель": "…", "Версия агента": "…"},
+  "verdict": "no",                       // no | conditional | yes
+  "quality_class": "bad",                // bad | normal | excellent
+  "summary": {"requirements": 41, "defects": 23, "critical": 6, "major": 11, "minor": 6, "questions": 12},
+  "requirements": [{"rid": "R-05", "doc_id": "Ф-2", "kind": "functional", "line_start": 38, "line_end": 38,
+                    "loc": "строка 38", "summary": "…", "quote": "…"}],
+  "defects": [{"did": "D-001", "severity": "critical", "criterion": "consistent", "req_ids": ["R-05", "R-17"],
+               "anchors": [{"quote": "…", "loc": "строка 38", "line_start": 38, "line_end": 38, "verified": true}],
+               "problem": "…", "fix": "…", "question": "…", "source": "Эксперт по противоречиям + Проверка требования",
+               "confirmations": 2, "critic": "confirm"}],
+  "questions": [{"qid": "Q-01", "priority": "blocking", "role": "владелец продукта", "text": "…",
+                 "options": ["…", "…"], "why": "…", "anchor": {"quote": "…", "loc": "строка 38"}, "defect_ids": ["D-001"]}],
+  "acceptance_cases": [{"req": "R-05", "given": "…", "when": "…", "then": "…", "note": ""}],
+  "rejected": []                         // замечания, отклонённые критиком
+}
+```
+
+Из кода агент вызывается одной функцией:
+
+```python
+from pathlib import Path
+from reqcheck import pipeline
+from reqcheck.config import Settings, load_env
+
+load_env()
+result = pipeline.run([Path("docs/requirements.md")], Path("reports/report.md"), Settings.from_env())
+print(result.verdict, len(result.active), [q.text for q in result.questions])
+```
+
+---
+
 ## Telegram-бот
 
 Тот же агент доступен как личный Telegram-бот: присылаете документы, получаете итог и отчёт файлом.

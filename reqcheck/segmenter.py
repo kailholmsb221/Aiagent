@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from . import prompts
 from .document import Document, normalize
-from .llm import BaseLLM, LLMError, LLMFatal, log
+from .llm import BaseLLM, LLMError, LLMFatal, as_list, log
 
 KINDS = {"functional", "nonfunctional", "data", "integration", "api", "ui", "acceptance", "constraint"}
 KIND_RU = {
@@ -50,7 +50,7 @@ def segment(doc: Document, llm: BaseLLM) -> tuple[list[Requirement], list[str]]:
         name = "segment" if len(chunks) == 1 else f"segment_{i}"
         try:
             data = llm.ask_json(name, prompts.SYSTEM, prompts.SEGMENT % {"doc": doc.numbered(a, b)})
-            raw.extend(x for x in data.get("requirements", []) if isinstance(x, dict))
+            raw.extend(x for x in as_list(data.get("requirements")) if isinstance(x, dict))
         except LLMFatal:
             raise
         except LLMError as e:

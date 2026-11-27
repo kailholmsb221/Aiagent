@@ -10,7 +10,7 @@ from . import prompts
 from .checker import Defect, Stats, _clean, _doc_context, build_defect, req_list
 from .criteria import ALL, SEVERITY_ICON, SEVERITY_RANK, norm_severity
 from .document import Anchor, Document, normalize
-from .llm import BaseLLM, LLMError, LLMFatal, log
+from .llm import BaseLLM, LLMError, LLMFatal, as_list, log
 from .segmenter import Requirement
 
 EXPERTS = ["contradictions", "omissions", "api", "terms", "nfr"]
@@ -43,7 +43,7 @@ def run_experts(doc: Document, reqs: list[Requirement], llm: BaseLLM, stats: Sta
         try:
             data = llm.ask_json(f"expert_{key}", prompts.SYSTEM, prompts.EXPERT % {
                 "key": key.upper(), "title": title, "focus": prompts.EXPERT_FOCUS[key], "doc": context})
-            return key, [x for x in data.get("findings", []) if isinstance(x, dict)]
+            return key, [x for x in as_list(data.get("findings")) if isinstance(x, dict)]
         except LLMFatal:
             raise
         except LLMError as e:
@@ -138,7 +138,7 @@ def run_critic(doc: Document, defects: list[Defect], llm: BaseLLM, stats: Stats,
             stats.failed_steps.append(f"Критик не отработал, замечания оставлены без перепроверки: {e}")
             log(f"  ! критик: {e}")
             return
-        for r in data.get("reviews", []):
+        for r in as_list(data.get("reviews")):
             if not isinstance(r, dict):
                 continue
             d = by_id.get(str(r.get("did") or "").strip())
@@ -209,13 +209,13 @@ def build_questions(doc: Document, defects: list[Defect], llm: BaseLLM | None, s
         try:
             data = llm.ask_json("questions", prompts.SYSTEM, prompts.QUESTIONS % {
                 "defects": "\n".join(rows), "doc": _doc_context(doc, doc_limit)})
-            for x in data.get("questions", []):
+            for x in as_list(data.get("questions")):
                 if not isinstance(x, dict):
                     continue
                 text = _clean(x.get("text"), 500)
                 if len(text) < 8:
                     continue
-                ids = [str(i).strip() for i in (x.get("defect_ids") or []) if str(i).strip() in by_id]
+                ids = [str(i).strip() for i in as_list(x.get("defect_ids")) if str(i).strip() in by_id]
                 anchor = doc.locate(str(x.get("quote") or ""))
                 if anchor is None and ids:
                     anchor = by_id[ids[0]].anchors[0]
@@ -224,7 +224,7 @@ def build_questions(doc: Document, defects: list[Defect], llm: BaseLLM | None, s
                     continue
                 prio = str(x.get("priority") or "").strip().lower()
                 prio = prio if prio in PRIORITY_RANK else _PRIORITY_ALIASES.get(prio, "important")
-                options = [_clean(o, 200) for o in (x.get("options") or []) if str(o).strip()][:4]
+                options = [_clean(o, 200) for o in as_list(x.get("options")) if isinstance(o, (str, int, float)) and str(o).strip()][:4]
                 questions.append(Question("", text, _clean(x.get("why"), 300), options,
                                           _clean(x.get("role"), 60) or "аналитик", prio, anchor, ids))
         except LLMFatal:
@@ -263,7 +263,7 @@ def run_cases(doc: Document, reqs: list[Requirement], defects: list[Defect], llm
         log(f"  ! критерии приёмки: {e}")
         return []
     out = []
-    for c in data.get("cases", []):
+    for c in as_list(data.get("cases")):
         if not isinstance(c, dict):
             continue
         case = {k: _clean(c.get(k), 300) for k in ("req", "given", "when", "then", "note")}
@@ -290,7 +290,7 @@ def run_clarify(doc: Document, questions: list[Question], llm: BaseLLM, stats: S
         return {"revisions": [], "still_open": []}
     known = {q.qid for q in questions}
     revisions = []
-    for r in data.get("revisions", []):
+    for r in as_list(data.get("revisions")):
         if not isinstance(r, dict):
             continue
         anchor = doc.locate(str(r.get("old_quote") or ""))
@@ -298,8 +298,8 @@ def run_clarify(doc: Document, questions: list[Question], llm: BaseLLM, stats: S
         if anchor is None or len(new_text) < 8:
             continue
         revisions.append({"old": anchor.quote, "loc": anchor.loc, "new": new_text,
-                          "based_on": [str(i) for i in (r.get("based_on") or []) if str(i) in known]})
-    still = [str(i) for i in (data.get("still_open") or []) if str(i) in known]
+                          "based_on": [str(i) for i in as_list(r.get("based_on")) if str(i) in known]})
+    still = [str(i) for i in as_list(data.get("still_open")) if str(i) in known]
     still += [q.qid for q in questions if not q.answer.strip() and q.qid not in still]
     return {"revisions": revisions, "still_open": still}
 

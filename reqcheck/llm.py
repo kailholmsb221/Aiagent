@@ -63,6 +63,11 @@ def parse_json(text: str) -> Any:
     raise ValueError("в ответе нет JSON-объекта")
 
 
+def as_list(value) -> list:
+    """Модель иногда возвращает null, строку или объект там, где по схеме список."""
+    return value if isinstance(value, list) else []
+
+
 class Trace:
     """Журнал всех запросов и ответов: доказывает, что отчёт сформировал агент."""
 

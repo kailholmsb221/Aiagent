@@ -13,7 +13,7 @@ AGENTS.md
 .reqcheck_cache/
 eval_runs/
 blind/
-*.trace/
+blind_key.csv
 
 # Python
 __pycache__/

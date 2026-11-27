@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from . import prompts
 from .criteria import SEVERITY_RANK, SET_KEYS, norm_criterion, norm_severity
 from .document import Anchor, Document, normalize
-from .llm import BaseLLM, LLMError, LLMFatal, log
+from .llm import BaseLLM, LLMError, LLMFatal, as_list, log
 from .segmenter import Requirement
 
 
@@ -143,7 +143,7 @@ def check_individual(doc: Document, reqs: list[Requirement], llm: BaseLLM, stats
         try:
             data = llm.ask_json(name, prompts.SYSTEM,
                                 prompts.INDIVIDUAL_CHECK % {"reqs": _req_block(doc, batch), "doc": context})
-            return [x for x in data.get("findings", []) if isinstance(x, dict)]
+            return [x for x in as_list(data.get("findings")) if isinstance(x, dict)]
         except LLMFatal:
             raise
         except LLMError as e:
@@ -185,7 +185,7 @@ def check_set(doc: Document, reqs: list[Requirement], llm: BaseLLM, stats: Stats
         log(f"  ! проверка набора: {e}")
         return []
     out: list[Defect] = []
-    for f in data.get("findings", []):
+    for f in as_list(data.get("findings")):
         if not isinstance(f, dict):
             continue
         f.pop("rid", None)

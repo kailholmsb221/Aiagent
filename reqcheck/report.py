@@ -364,5 +364,7 @@ def terminal_summary(res: Result, report_path: Path, color: bool = True) -> str:
     if qs:
         out += ["", c("1", "Главные вопросы к автору ТЗ:")]
         out += [f"   {q.qid}. {q.text}" for q in qs]
+    if res.stats.failed_steps:
+        out += ["", c("33", f"Внимание: часть шагов не выполнена ({len(res.stats.failed_steps)}), подробности в сводке отчёта.")]
     out += ["", f"Полный отчёт: {report_path}", f"Данные: {report_path.with_suffix('.json')}", ""]
     return "\n".join(out)

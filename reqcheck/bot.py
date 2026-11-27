@@ -133,6 +133,9 @@ class Bot:
 
 
 def main() -> int:
+    from . import console
+
+    console.setup()
     load_env()
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
